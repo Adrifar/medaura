@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDAURA · ENEM 2027 rumo à Medicina</title>
+<meta name="description" content="MedAura — aplicativo de preparação para o ENEM 2027 com foco em aprovação em Medicina: IA, caderno de erros, matriz de áreas e pomodoro.">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="MedAura · ENEM rumo à Medicina">
+<meta property="og:description" content="Estudo com IA para o ENEM: método, caderno de erros, flashcards, simulados e plano até a prova. Mindspyre.">
+<meta name="theme-color" content="#0E9F6E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MedAura">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --verde-900:#0B3D2E; --verde-800:#0F5132; --verde-600:#0E9F6E; --verde-500:#10B981;
+  --roxo-700:#6D28D9; --roxo-600:#7C3AED; --roxo-500:#8B5CF6; --roxo-400:#A855F7;
+  --ouro:#F59E0B; --verm:#E11D48;
+  --ink:#1E2235; --muted:#6B7280; --line:#E7E5F0;
+  --bg:#F6F5FB; --card:#FFFFFF;
+  --grad:linear-gradient(120deg,#0E9F6E 0%,#10B981 30%,#8B5CF6 70%,#7C3AED 100%);
+  --grad-soft:linear-gradient(120deg,rgba(16,185,129,.10),rgba(139,92,246,.10));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#C9C4DD;border-radius:10px}
+.app{display:flex;min-height:100vh}
+/* ===== SIDEBAR ===== */
+.sidebar{width:264px;flex-shrink:0;background:linear-gradient(180deg,var(--verde-900) 0%,#123C33 45%,#2A1B4E 100%);color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 8px 18px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:12px}
+.brand img{width:52px;height:52px;border-radius:14px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.brand b{display:block;font-size:15px;letter-spacing:.5px}
+.brand span{display:block;font-size:10.5px;opacity:.75;font-weight:500}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:rgba(255,255,255,.82);font-size:13px;font-weight:600;cursor:pointer;transition:.18s;font-family:inherit}
+.nav-btn:hover{background:rgba(255,255,255,.08)}
+.nav-btn.active{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}
+.nav-btn .ic{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;background:rgba(255,255,255,.12);flex-shrink:0}
+.side-foot{margin-top:auto;padding:14px 8px 4px;font-size:10.5px;line-height:1.6;color:rgba(255,255,255,.55);border-top:1px solid rgba(255,255,255,.12)}
+/* ===== MAIN ===== */
+.main{flex:1;min-width:0;padding:26px clamp(16px,4vw,44px) 60px}
+.topbar{display:none}
+h1.sec{font-size:clamp(20px,3vw,28px);font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1.sec::before{content:"";width:6px;height:24px;border-radius:4px;background:var(--grad)}
+.sub{color:var(--muted);font-size:13px;margin:6px 0 18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 18px -8px rgba(30,34,53,.08)}
+.card h3{font-size:14.5px;font-weight:700;margin-bottom:8px}
+.card p{font-size:12.5px;color:var(--muted);line-height:1.65}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.b-verde{background:#E7F8F1;color:#0B7A55;border:1px solid #BCE8D6}
+.b-roxo{background:#F1EBFD;color:#6D28D9;border:1px solid #DCCBF7}
+.b-ouro{background:#FEF3DD;color:#B45309;border:1px solid #F6DEAE}
+.b-verm{background:#FDE7EC;color:#BE123C;border:1px solid #F6C2CF}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#000}
+.btn-grad{background:var(--grad);color:#fff}.btn-grad:hover{filter:brightness(1.08)}
+.btn-soft{background:#EFEDF8;color:var(--roxo-700)}.btn-soft:hover{background:#E4E0F4}
+.btn-verde{background:#E7F8F1;color:#0B7A55;border:1px solid #BCE8D6}.btn-verde:hover{background:#D5F2E6}
+.btn-verm{background:#FDE7EC;color:#BE123C;border:1px solid #F6C2CF}.btn-verm:hover{background:#FBD5DF}
+.btn-sm{padding:7px 12px;font-size:11.5px;border-radius:9px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:13px;font-family:inherit;background:#FCFCFE;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--roxo-400);border-color:transparent}
+textarea{resize:vertical}
+label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:block;margin:10px 0 5px}
+.pill{font-size:12px;font-weight:700;padding:7px 15px;border-radius:999px;background:#EFEDF8;cursor:pointer;border:1px solid transparent;user-select:none}
+.pill.on{background:var(--roxo-600);color:#fff}
+.hidden{display:none!important}
+/* hero */
+.hero{border-radius:24px;background:linear-gradient(135deg,var(--verde-900),#134E3C 40%,#3B1E6E);color:#fff;padding:clamp(24px,4vw,44px);position:relative;overflow:hidden;box-shadow:0 18px 44px -18px rgba(20,30,60,.5)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(168,85,247,.35),transparent 45%),radial-gradient(circle at 10% 90%,rgba(16,185,129,.3),transparent 40%);pointer-events:none}
+.hero img.logo-big{width:88px;height:88px;border-radius:22px;box-shadow:0 8px 26px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.35)}
+.hero h2{font-size:clamp(24px,4vw,40px);font-weight:900;letter-spacing:-1px;margin-top:16px;line-height:1.05}
+.hero h2 em{font-style:normal;background:linear-gradient(90deg,#6EE7B7,#C4B5FD);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:10px;max-width:640px;font-size:14px;line-height:1.7;color:rgba(255,255,255,.85)}
+.count{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+.count .c{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 18px;text-align:center;min-width:84px}
+.count .c b{display:block;font-size:26px;font-weight:900}
+.count .c span{font-size:10px;text-transform:uppercase;letter-spacing:1px;opacity:.8}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:24px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:11px;color:var(--muted);font-weight:600}
+/* topics */
+.topic{display:flex;gap:9px;font-size:12.5px;padding:9px 11px;border-radius:11px;border:1px solid transparent;line-height:1.4}
+.topic:hover{background:var(--grad-soft);border-color:var(--line)}
+.topic .n{font-family:ui-monospace,monospace;font-size:10px;background:#EFEDF8;border-radius:6px;padding:2px 6px;height:fit-content;color:var(--roxo-700);font-weight:700}
+.scroll-list{max-height:340px;overflow:auto;padding-right:4px}
+/* prompts */
+.prompt-item{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:#FAF9FE;border:1px solid var(--line);font-size:12.5px;line-height:1.55;margin-bottom:8px}
+.prompt-item .txt{flex:1}
+.copy-btn{opacity:.55;transition:.15s}
+.prompt-item:hover .copy-btn{opacity:1}
+/* workflow */
+.chk{display:flex;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;background:#FCFCFE;transition:.15s;align-items:flex-start}
+.chk.done{background:#EDFBF4;border-color:#BCE8D6}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--verde-600);flex-shrink:0}
+.chk .t{font-size:13.5px;font-weight:700}.chk.done .t{text-decoration:line-through;color:var(--muted)}
+.chk .d{font-size:12px;color:var(--muted);margin-top:2px}
+.time{font-size:10.5px;font-weight:800;background:var(--ink);color:#fff;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.progress{height:10px;background:#EFEDF8;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.progress div{height:100%;background:var(--grad);border-radius:999px;transition:width .4s}
+/* pomodoro */
+.pomo{text-align:center;padding:8px 0}
+.pomo .clock{font-size:52px;font-weight:900;letter-spacing:-2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+/* erros */
+.erro{border:1px solid var(--line);border-left-width:5px;border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.erro.linguagens{border-left-color:var(--verde-500)}.erro.humanas{border-left-color:#0EA5E9}
+.erro.natureza{border-left-color:var(--roxo-500)}.erro.matematica{border-left-color:var(--ouro)}.erro.redacao{border-left-color:var(--verm)}
+.tag{font-size:9.5px;font-weight:800;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px}
+.t-linguagens{background:#E7F8F1;color:#0B7A55}.t-humanas{background:#E0F2FE;color:#0369A1}
+.t-natureza{background:#F1EBFD;color:#6D28D9}.t-matematica{background:#FEF3DD;color:#B45309}.t-redacao{background:#FDE7EC;color:#BE123C}
+.t-gray{background:#F1F0F6;color:#6B7280}.t-hoje{background:#FDE7EC;color:#BE123C}.t-dom{background:#E7F8F1;color:#0B7A55}.t-rev{background:#FEF3DD;color:#B45309}
+.erro .corr{font-size:12px;color:#0B7A55;background:#F0FBF6;border-radius:9px;padding:8px 10px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:10px;font-size:12px;margin-bottom:8px}
+.bar{height:14px;background:#EFEDF8;border-radius:999px;overflow:hidden}
+.bar div{height:100%;border-radius:999px;transition:width .4s}
+/* matriz */
+.mrow{display:grid;grid-template-columns:44px 1fr 160px;gap:10px;align-items:center;padding:9px 11px;border-radius:11px;border:1px solid var(--line);margin-bottom:7px;background:#fff}
+.mrow .n{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;color:var(--roxo-700);background:#F1EBFD;border-radius:6px;padding:3px 6px;text-align:center}
+.mrow .tp{font-size:12.5px;line-height:1.4}
+.mrow select{padding:7px 9px;font-size:11.5px}
+/* generator */
+.gen-out{min-height:170px;border:2px dashed #C9C4DD;border-radius:14px;background:#FAF9FE;padding:16px;font-size:12px;line-height:1.65;font-family:ui-monospace,monospace;white-space:pre-wrap;color:var(--ink)}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:999}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.7}
+/* flashcards */
+.flipscene{perspective:1300px;margin:6px 0 16px}
+.flip{position:relative;min-height:270px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.flip.back{transform:rotateY(180deg)}
+.cface{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);
+  background:#fff;box-shadow:0 12px 32px -14px rgba(30,34,53,.28);display:flex;flex-direction:column;
+  padding:22px;text-align:center;gap:10px;background-size:cover;background-position:center}
+.cface.cf-front{background-image:linear-gradient(180deg,rgba(6,14,30,.68),rgba(6,14,30,.85)),url(fundo-cartao-1.jpg);border:none;color:#fff}
+.cface.cback{transform:rotateY(180deg);background:var(--grad);border:none;color:#fff}
+.cface.cback.cf-back{background-image:linear-gradient(180deg,rgba(10,20,35,.68),rgba(10,20,35,.85)),url(fundo-cartao-2.jpg)}
+.cface .tag2{align-self:flex-start;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+  padding:4px 10px;border-radius:999px;background:#F1EBFD;color:var(--roxo-700)}
+.cface.cf-front .tag2{background:rgba(255,255,255,.18);color:#fff}
+.cface.cback .tag2{background:rgba(255,255,255,.22);color:#fff}
+.cface .txt{flex:1;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1.5;overflow:auto}
+.cface .hint{font-size:11px;color:var(--muted)}
+.cface.cf-front .hint{color:rgba(255,255,255,.75)}
+.cface.cback .hint{color:rgba(255,255,255,.78)}
+.gradebtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.gradebtns button{border:0;border-radius:12px;padding:12px 4px;color:#fff;font-weight:700;font-size:12px;cursor:pointer;line-height:1.3}
+.gnota1{background:#E11D48}.gnota2{background:#F59E0B}.gnota3{background:var(--verde-600)}.gnota4{background:var(--roxo-500)}
+.deckrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px}
+.deckrow b{font-size:13px}
+.deckrow .meta{font-size:11px;color:var(--muted)}
+.duebadge{margin-left:6px;background:var(--verm);color:#fff;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800}
+.duebadge.zero{background:#E7F8F1;color:#0B7A55}
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .sidebar{display:none}
+  .topbar{display:flex;position:sticky;top:0;z-index:50;background:rgba(246,245,251,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px;gap:10px;align-items:center;overflow-x:auto;margin:-26px calc(-1*clamp(16px,4vw,44px)) 20px;padding-left:clamp(16px,4vw,44px);padding-right:clamp(16px,4vw,44px)}
+  .topbar img{width:38px;height:38px;border-radius:10px}
+  .topbar b{font-size:13px;white-space:nowrap}
+  .topbar nav{display:flex;gap:6px;overflow-x:auto}
+  .topbar .nav-btn{color:var(--muted);white-space:nowrap;padding:8px 12px;font-size:12px}
+  .topbar .nav-btn.active{background:var(--ink);color:#fff}
+  .mrow{grid-template-columns:34px 1fr}.mrow select{grid-column:2}
+  .bar-row{grid-template-columns:110px 1fr 28px}
+}
+/* ===== acesso (vitrine, login, teste e Pix) ===== */
+.cadeado{margin-left:auto;font-size:11px;opacity:.8}
+.faixa-teste{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--grad-soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+.faixa-teste b{color:var(--roxo-700)}
+#acesso{position:fixed;inset:0;z-index:200;background:rgba(11,61,46,.55);backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:18px}
+#acesso.aberto{display:block}
+.ac-box{max-width:430px;margin:4vh auto;background:var(--card);border-radius:24px;padding:26px 22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);position:relative}
+.ac-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+.ac-logo{width:78px;height:78px;display:block;margin:0 auto 6px}
+.ac-box h2{font-size:21px;text-align:center;font-weight:900;letter-spacing:-.4px}
+.ac-sub{text-align:center;color:var(--muted);font-size:13px;line-height:1.55;margin:6px 0 14px}
+.ac-box section[hidden]{display:none}
+.ac-box .btn{width:100%;margin-top:10px;padding:13px}
+.ac-cod{letter-spacing:.35em;font-size:22px!important;text-align:center;font-weight:800}
+.ac-erro{color:#BE123C;font-size:12.5px;min-height:16px;margin-top:6px}
+.ac-nota{color:var(--muted);font-size:11.5px;line-height:1.55;margin-top:10px;text-align:center}
+.ac-link{background:none;border:0;color:var(--roxo-600);font-weight:700;cursor:pointer;font-size:12.5px;text-decoration:underline;font-family:inherit}
+.ac-teste{background:var(--grad-soft);border:1px solid #DCCBF7;border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}
+.ac-teste b{display:block;font-size:15px;margin-bottom:4px}
+.ac-teste span{font-size:12.5px;color:var(--muted);line-height:1.5}
+.ac-preco{text-align:center;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.ac-preco span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--verde-600)}
+.ac-preco b{display:block;font-size:40px;font-weight:900;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ac-preco i{font-style:normal;font-size:12px;color:var(--muted)}
+.ac-lista{list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.4;margin:6px 0 4px}
+.ac-qr{width:220px;height:220px;display:block;margin:10px auto;border-radius:14px;border:1px solid var(--line);padding:6px;background:#fff}
+.ac-cc{width:100%;font-size:11.5px;font-family:ui-monospace,monospace;resize:none}
+.ac-espera{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12.5px;color:var(--verde-600);margin-top:10px}
+.ac-espera i{width:9px;height:9px;border-radius:50%;background:var(--verde-500);animation:pisca 1.2s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.ac-selo{display:block;width:fit-content;margin:0 auto 8px;background:#E7F8F1;color:#0B7A55;border:1px solid #BCE8D6;font-weight:800;font-size:11px;letter-spacing:.08em;padding:5px 12px;border-radius:99px}
+/* ===== instalar app ===== */
+.install-btn{display:none;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;margin-top:10px;width:100%;justify-content:center}
+.install-btn.show{display:flex}
+</style>
+</head>
+<body>
+
+<!-- ============ APP ============ -->
+<div id="mainApp">
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="logo-medaura.png" alt="MedAura" style="width:46px;height:46px;border-radius:0;box-shadow:none;background:none">
+      <div><b>MEDAURA</b><span>ENEM 2027 · Rumo à Medicina</span></div>
+    </div>
+    <nav id="sideNav"></nav>
+    <div class="side-foot">
+      <div id="contaLateral"></div>
+      Um app da <a href="https://mindspyre.com" target="_blank" rel="noopener" style="color:#C4B5FD">Mindspyre</a> · Mind Apps<br>
+      Seus estudos ficam salvos neste aparelho (funciona offline). Backup em Configurações.
+      <button id="btnInstalarApp" class="install-btn" onclick="instalarApp()">📲 Instalar como aplicativo</button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div class="topbar" id="topNav"></div>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ============ ACESSO (login por código + teste de 3 dias + Pix) ============ -->
+<div id="acesso" role="dialog" aria-modal="true" aria-label="Acesso ao MedAura">
+  <div class="ac-box">
+    <button class="ac-x" id="acFechar" aria-label="Fechar">✕</button>
+    <img class="ac-logo" src="logo-medaura.png" alt="MedAura">
+    <section data-passo="email" hidden>
+      <h2>Teste o MedAura grátis por 3 dias</h2>
+      <p class="ac-sub">Entre com seu e-mail para liberar o app completo: caderno de erros, flashcards, simulados, gerador de questões e o plano até a prova.</p>
+      <form id="acFormEmail">
+        <label for="acEmail">Seu e-mail</label>
+        <input id="acEmail" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        <button class="btn btn-grad" type="submit">Receber código de acesso</button>
+        <p class="ac-erro" id="acErroEmail" role="alert"></p>
+      </form>
+      <p class="ac-nota">Você recebe um código de 6 dígitos no e-mail. Usamos seu e-mail só para o acesso e avisos sobre o app.</p>
+    </section>
+    <section data-passo="codigo" hidden>
+      <h2>Digite o código</h2>
+      <form id="acFormCodigo">
+        <label for="acCodigo">Código enviado para <b id="acEmailMostra"></b></label>
+        <input id="acCodigo" class="ac-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000">
+        <button class="btn btn-grad" type="submit">Entrar</button>
+        <p class="ac-erro" id="acErroCodigo" role="alert"></p>
+        <button type="button" class="btn btn-soft" id="acReenviar" disabled>Reenviar código (60s)</button>
+      </form>
+      <p class="ac-nota">Não chegou? Veja o spam e a aba "Promoções". Ou <button type="button" class="ac-link" id="acTrocar">use outro e-mail</button></p>
+    </section>
+    <section data-passo="comprar" hidden>
+      <h2>Libere o MedAura</h2>
+      <div class="ac-teste" id="acTesteBox" hidden>
+        <b>🎁 3 dias grátis</b>
+        <span>Use o app completo por 3 dias, sem pagar nada. Depois, se gostar, libere para sempre com o Pix.</span>
+        <button class="btn btn-grad" type="button" id="acTeste">Começar meu teste de 3 dias</button>
+      </div>
+      <p class="ac-erro" id="acMsgCompra" style="text-align:center"></p>
+      <div class="ac-preco"><span>Acesso vitalício</span><b>R$ 39,90</b><i>pagamento único via Pix</i></div>
+      <ul class="ac-lista">
+        <li>📒 Caderno de Erros com revisão espaçada (D+1 a D+30)</li>
+        <li>🃏 Flashcards com repetição espaçada</li>
+        <li>⚡ Gerador de questões e biblioteca de prompts para IA</li>
+        <li>▣ Simulados com relatório por área</li>
+        <li>▦ Plano mês a mês até o ENEM e matriz dos 35 tópicos</li>
+        <li>⏱️ Workflow diário com Pomodoro</li>
+      </ul>
+      <button class="btn btn-dark" type="button" id="acGerar">Pagar R$ 39,90 com Pix</button>
+      <p class="ac-erro" id="acErroCompra" role="alert"></p>
+      <p class="ac-nota"><button type="button" class="ac-link" id="acJaPaguei">Já paguei: conferir meu acesso</button><br>O acesso fica ligado ao e-mail <b id="acContaEmail"></b> e vale em qualquer aparelho. Pagamento pelo Mercado Pago. <button type="button" class="ac-link" id="acSair">Trocar de e-mail</button></p>
+    </section>
+    <section data-passo="pix" hidden>
+      <h2>Pague com Pix</h2>
+      <p class="ac-sub">Valor: <b id="acValorPix"></b></p>
+      <img id="acQr" class="ac-qr" alt="QR Code do Pix">
+      <p class="ac-nota">Escaneie no app do seu banco ou use o Pix copia e cola:</p>
+      <textarea id="acCopia" class="ac-cc" readonly rows="3"></textarea>
+      <button type="button" class="btn btn-soft" id="acCopiar">Copiar código Pix</button>
+      <p class="ac-espera"><i></i> <span id="acEsperaTxt">Aguardando pagamento… a liberação é automática.</span></p>
+      <p class="ac-nota"><button type="button" class="ac-link" id="acVoltarPix">Voltar</button></p>
+    </section>
+    <section data-passo="obrigado" hidden>
+      <span class="ac-selo" id="acSelo">✓ ACESSO LIBERADO</span>
+      <h2 id="acObrigadoTit">Bons estudos!</h2>
+      <p class="ac-sub" id="acObrigadoTxt"></p>
+      <button type="button" class="btn btn-grad" id="acEntrarApp">Começar a estudar</button>
+    </section>
+  </div>
+</div>
+
+
+<script src="acesso.js"></script>
+<script>
+/* ================= DATA ================= */
+const PROVA = new Date('2027-11-07T13:00:00-03:00'); // data provisória (1º domingo de novembro) — confirme no edital oficial do INEP quando publicado
+const NAV = [
+  {id:'inicio', ic:'✦', label:'Início · Aura'},
+  {id:'raiox', ic:'◎', label:'Raio-X do ENEM'},
+  {id:'pilares', ic:'❖', label:'5 Pilares IA'},
+  {id:'prompts', ic:'✎', label:'Biblioteca de Prompts'},
+  {id:'gerador', ic:'⚡', label:'Gerador de Questões ENEM'},
+  {id:'plano', ic:'▦', label:'Plano até a Prova'},
+  {id:'metodo', ic:'◆', label:'Método ENEM'},
+  {id:'matriz', ic:'⊞', label:'Matriz de Controle'},
+  {id:'workflow', ic:'✓', label:'Workflow + Pomodoro'},
+  {id:'erros', ic:'✖', label:'Caderno de Erros'},
+  {id:'simulados', ic:'▣', label:'Simulados'},
+  {id:'cards', ic:'▥', label:'Flashcards IA'},
+  {id:'fontes', ic:'❑', label:'Fontes · NotebookLM'},
+  {id:'config', ic:'⚙', label:'Configurações'},
+];
+const DISC = {linguagens:'Linguagens (+Espanhol)', humanas:'Ciências Humanas', natureza:'Ciências da Natureza', matematica:'Matemática', redacao:'Redação'};
+const TIPOS = ['Lacuna de conteúdo','Interpretação de enunciado','Erro em texto-base longo','Erro de cálculo','Desatenção / pressa'];
+const CICLO = [1,3,7,15,30];
+const TOPICOS = [
+"Linguagens: compreensão de textos verbais e não verbais em diferentes contextos",
+"Linguagens: gêneros textuais — jornalístico, literário, publicitário e científico",
+"Linguagens: funções da linguagem e variação linguística (registro formal/informal, regionalismos)",
+"Linguagens: coesão, coerência e estratégias argumentativas em textos dissertativos",
+"Literatura brasileira: escolas literárias e movimentos culturais",
+"Artes: linguagens visuais, música e manifestações culturais brasileiras",
+"Educação Física: cultura corporal, saúde, lazer e práticas corporais",
+"Tecnologias da informação e comunicação (TICs) e cultura digital",
+"Língua Estrangeira — Espanhol: compreensão de textos, vocabulário e falsos cognatos",
+"Língua Estrangeira — Espanhol: gramática básica (tempos verbais, preposições, pronomes)",
+"História do Brasil: formação territorial, colonização e escravidão",
+"História do Brasil: Independência, República, Era Vargas e Ditadura Militar",
+"História geral: Revolução Industrial, Revolução Francesa e Guerras Mundiais",
+"História geral: Guerra Fria, descolonização e globalização",
+"Geografia: urbanização, industrialização e redes de transporte no Brasil",
+"Geografia: geopolítica mundial e blocos econômicos",
+"Geografia física: climas, biomas e questões ambientais",
+"Sociologia: cidadania, movimentos sociais e direitos humanos",
+"Filosofia: ética, política e principais correntes de pensamento",
+"Atualidades e cidadania: temas sociais e ambientais contemporâneos",
+"Biologia: citologia, genética (1ª e 2ª Leis de Mendel) e evolução",
+"Biologia: ecologia, biomas e sustentabilidade",
+"Biologia: fisiologia humana e saúde — base relevante para Medicina",
+"Biologia: microbiologia, imunologia básica e doenças infecciosas",
+"Química: estrutura atômica, tabela periódica e ligações químicas",
+"Química: estequiometria, soluções e cinética química",
+"Química: química orgânica e bioquímica básica",
+"Física: cinemática, dinâmica e energia (mecânica)",
+"Física: eletricidade, ondas e termologia",
+"Física moderna e física aplicada à saúde (radiologia, ultrassom, radioatividade)",
+"Matemática: números, razões, proporções e porcentagem",
+"Matemática: funções, equações e sistemas lineares",
+"Matemática: geometria plana e espacial",
+"Matemática: estatística, probabilidade e análise combinatória",
+"Redação: estrutura dissertativo-argumentativa, norma culta, coletânea e proposta de intervenção"
+];
+const PILARES = [
+{n:"01",t:"Mapa da Matriz do ENEM",d:"Jogue a matriz de referência do INEP (4 áreas + redação) na IA. Ela organiza as competências e habilidades num mapa de estudo priorizado (estimativa da IA, não dado oficial). Você para de estudar tudo com o mesmo peso.",c:"Matriz → plano em 10 min"},
+{n:"02",t:"Material Ativo",d:"Nada de PDF passivo. IA gera mapas mentais, resumos comparativos e quadros interdisciplinares (ex.: Geografia + Atualidades, Biologia + Saúde).",c:"Memória de longo prazo"},
+{n:"03",t:"Treino com Texto-Base",d:"Questões/dia no padrão ENEM: textos longos, interpretação e interdisciplinaridade. IA cria questões inéditas a partir do conteúdo que você cola. Você treina leitura rápida e foco no que a questão pede.",c:"Treino diário"},
+{n:"04",t:"Revisão Espaçada",d:"Todo erro vira flashcard automático (Caderno de Erros). Ciclo D+1, D+3, D+7, D+15, D+30. Foco no que você errou.",c:"Retenção máxima"},
+{n:"05",t:"Simulados com Estimativa de Nota",d:"Simulados de 180 questões (2 dias) + redação. Relatório de erros por área e habilidade. Plano de correção cirúrgico, de olho na nota de corte de Medicina.",c:"Prove antes da prova"}
+];
+const PROMPTS = [
+{cat:"Tradução da Matriz do ENEM",cls:"b-verde",items:[
+"Analise a matriz de referência do ENEM (4 áreas) e crie tabela: Competência | Habilidades | Como estudar em 15 min, priorizando o que mais aparece nas provas",
+"Liste os temas de Atualidades e Cidadania mais cobrados no ENEM nos últimos 5 anos, organizados por área",
+"Liste os 10 temas mais recorrentes de Biologia humana e saúde no ENEM, pensando em quem vai prestar Medicina"]},
+{cat:"Material Ativo",cls:"b-roxo",items:[
+"Crie mapa mental em markdown da Genética (1ª e 2ª Leis de Mendel, heredograma, biotecnologia) no estilo ENEM",
+"Resumo comparativo: Revolução Industrial vs Revolução Francesa — causas, consequências e questões ENEM típicas",
+"Explique Estequiometria como se fosse para o ENEM: conceito + 1 questão-modelo com texto-base contextualizado"]},
+{cat:"Treino ENEM",cls:"b-ouro",items:[
+"Gere 10 questões estilo ENEM nível difícil sobre Ecologia e Sustentabilidade, com texto-base e gabarito comentado alternativa por alternativa",
+"Crie 5 questões de Física (eletricidade) com texto-base contextualizado em aparelhos médicos, no estilo ENEM",
+"Simule 20 questões estilo ENEM com a distribuição de um dia de prova: 5 de Linguagens, 5 de Humanas ou Natureza, 5 de Matemática, variando por dia"]},
+{cat:"Revisão e Flashcards",cls:"b-roxo",items:[
+"Transforme meus erros de hoje em 10 flashcards: frente pergunta ENEM, verso resposta + explicação + mnemônico",
+"Crie plano de revisão espaçada de 7 dias para Genética e Ecologia",
+"Gere mnemônico para memorizar as fases da Mitose e da Meiose"]},
+{cat:"NotebookLM (fontes oficiais)",cls:"b-verde",items:[
+"Com base na minha fonte [MATÉRIA], quais temas já apareceram em questões do ENEM e de que forma? Monte minha lista de prioridades",
+"Interrogue-me sobre o capítulo de [TEMA] das minhas fontes. Quando eu errar, mostre a citação exata da minha fonte",
+"Gere um quiz de 10 questões sobre o capítulo X das minhas fontes, nível médio-difícil, com citação de página no gabarito"]},
+{cat:"Bônus · Espanhol (Língua Estrangeira)",cls:"b-verm",items:[
+"Crie um texto de 15 linhas em espanhol, nível B1, com 5 questões de compreensão no estilo ENEM. Não revele o gabarito até eu responder",
+"Liste os 20 falsos cognatos espanhol-português mais usados em provas do ENEM, com uma frase-exemplo em cada idioma",
+"Crie 10 questões de vocabulário e gramática básica de espanhol (falsos cognatos, tempos verbais, preposições) no estilo ENEM, com gabarito comentado"]}
+];
+const PLANO = [
+{sem:"Mês 1 · Out–Nov/26",t:"Diagnóstico e base",foco:"Primeiro simulado diagnóstico e reforço de Matemática básica e Espanhol A1.",tarefas:["Simulado diagnóstico (1 dia, reduzido)","Matemática: razões, proporções e porcentagem","Espanhol: vocabulário básico e falsos cognatos","Montar a Matriz do ENEM com os 35 tópicos"]},
+{sem:"Mês 2 · Dez/26",t:"Biologia e Redação (estrutura)",foco:"Entrar em Biologia (citologia e genética) e estrutura da redação dissertativo-argumentativa.",tarefas:["Biologia: citologia e Leis de Mendel","Linguagens: interpretação de texto","Redação: estrutura e norma culta","1 redação prática por semana"]},
+{sem:"Mês 3 · Jan/27",t:"Química geral e História do Brasil",foco:"Química (estrutura atômica, ligações) e História do Brasil.",tarefas:["Química: tabela periódica e ligações","História: colonização e Independência","Espanhol: nível A2 (tempos verbais)","Flashcards dos erros da semana"]},
+{sem:"Mês 4 · Fev/27",t:"Física (mecânica) e Geografia",foco:"Física básica e Geografia do Brasil/geopolítica. Primeiro simulado completo no fim do mês.",tarefas:["Física: cinemática, dinâmica e energia","Geografia: urbanização e geopolítica","Simulado 1 (2 dias, completo)","Corrigir os erros do Simulado 1 no Caderno de Erros"]},
+{sem:"Mês 5 · Mar/27",t:"Biologia (ecologia/fisiologia) e Matemática",foco:"Ecologia, fisiologia humana e funções matemáticas.",tarefas:["Biologia: ecologia e fisiologia humana","Matemática: funções e equações","Redação: análise da coletânea de textos motivadores","Revisão espaçada da fila do Caderno de Erros"]},
+{sem:"Mês 6 · Abr/27",t:"Química orgânica e Atualidades",foco:"Química orgânica/bioquímica e temas de Atualidades e Cidadania.",tarefas:["Química: química orgânica e bioquímica básica","Humanas: atualidades e cidadania","Espanhol: nível intermediário","1 redação prática"]},
+{sem:"Mês 7 · Mai/27",t:"Física (eletricidade/ondas) e Literatura",foco:"Eletricidade, ondas e literatura brasileira. Segundo simulado no fim do mês.",tarefas:["Física: eletricidade, ondas e termologia","Linguagens: escolas literárias","Simulado 2 (2 dias, completo)","Corrigir os erros do Simulado 2"]},
+{sem:"Mês 8 · Jun/27",t:"Revisão geral — ciclo 1",foco:"Zero matéria nova. Revisão de todas as áreas puxada pelo Caderno de Erros.",tarefas:["Revisar as 35 entradas da Matriz do ENEM","Fila completa do Caderno de Erros","Reforçar a área com mais erros acumulados","Espanhol: revisão de vocabulário e gramática"]},
+{sem:"Mês 9 · Jul/27",t:"Matemática (geometria/estatística) e Filosofia",foco:"Geometria, estatística e Filosofia/Sociologia.",tarefas:["Matemática: geometria e estatística","Humanas: filosofia e sociologia","Redação: repertório sociocultural","1 redação prática"]},
+{sem:"Mês 10 · Ago/27",t:"Simulado completo e correção cirúrgica",foco:"Simulado 3 completo (2 dias) nas condições da prova real, com correção detalhada.",tarefas:["Simulado 3 (2 dias, cronometrado)","Corrigir cada erro com explicação + flashcard","Atualizar a Matriz do ENEM","Ajustar o plano dos últimos 3 meses conforme os erros"]},
+{sem:"Mês 11 · Set/27",t:"Revisão intensiva por habilidade",foco:"Foco total nas habilidades com mais erros acumulados, mantendo espanhol e redação ativos.",tarefas:["Revisão por habilidade (não por área inteira)","Espanhol: simulação de questões de prova","Redação: 1 por semana, com correção pela IA","Simulados curtos por área (1 por semana)"]},
+{sem:"Mês 12 · Out/27",t:"Retas finais",foco:"Simulados semanais completos e revisão espaçada D+1/D+3/D+7 de tudo o que ainda não está dominado.",tarefas:["1 simulado completo por semana","Revisão espaçada intensiva (D+1, D+3, D+7)","Treinar gestão de tempo de prova (texto-base longo)","Revisar estratégia de redação e checklist da prova"]},
+{sem:"Nov/27 · Véspera e prova",t:"Descanso ativo",foco:"Provas previstas para novembro de 2027 (datas oficiais a confirmar pelo INEP).",tarefas:["Revisão leve dos flashcards, nada novo","Conferir local, horário, documento e caneta preta","Dormir bem e organizar o material da véspera","Confiar no que foi treinado — sem matéria nova"]}
+];
+const GERADOR = [
+{id:"linguagens",badge:"LINGUAGENS",cor:"b-verde",nome:"Interpretação de Texto e Gêneros Textuais",desc:"Compreensão de textos verbais e não verbais, gêneros jornalístico/literário/publicitário, funções da linguagem, variação linguística, coesão e coerência."},
+{id:"espanhol",badge:"LÍNGUA ESTRANGEIRA",cor:"b-verm",nome:"Espanhol (Língua Estrangeira)",desc:"Compreensão de textos em espanhol, vocabulário, falsos cognatos, gramática básica e interpretação no estilo ENEM."},
+{id:"humanas",badge:"CIÊNCIAS HUMANAS",cor:"b-roxo",nome:"História e Geografia do Brasil e do Mundo",desc:"Formação territorial, regimes políticos, geopolítica, globalização, urbanização e questões ambientais."},
+{id:"filosofia",badge:"CIÊNCIAS HUMANAS",cor:"b-roxo",nome:"Filosofia, Sociologia e Atualidades",desc:"Ética, cidadania, movimentos sociais, direitos humanos e temas sociais contemporâneos."},
+{id:"biologia",badge:"CIÊNCIAS DA NATUREZA",cor:"b-verde",nome:"Biologia: Genética, Ecologia e Fisiologia",desc:"Citologia, Leis de Mendel, biomas, sustentabilidade e fisiologia humana — base relevante para Medicina."},
+{id:"quimica",badge:"CIÊNCIAS DA NATUREZA",cor:"b-verde",nome:"Química Geral e Orgânica",desc:"Estrutura atômica, ligações, estequiometria, soluções, cinética e química orgânica/bioquímica."},
+{id:"fisica",badge:"CIÊNCIAS DA NATUREZA",cor:"b-verde",nome:"Física: Mecânica, Eletricidade e Ondas",desc:"Cinemática, dinâmica, energia, eletricidade, ondas, termologia e física aplicada à saúde."},
+{id:"matematica",badge:"MATEMÁTICA",cor:"b-ouro",nome:"Matemática e suas Tecnologias",desc:"Razões, proporções, funções, geometria, estatística, probabilidade e interpretação de gráficos."},
+{id:"redacao",badge:"REDAÇÃO",cor:"b-ouro",nome:"Redação Dissertativo-Argumentativa",desc:"Estrutura, domínio da norma culta, compreensão da coletânea, proposta de intervenção e repertório sociocultural."}
+];
+const WORKFLOW = [
+{id:"w1",t:"Tradução do tópico do dia",time:"10min",d:"Cole o tópico da Matriz do ENEM na IA e peça a tradução (Pilar 01)"},
+{id:"w2",t:"Material ativo",time:"15min",d:"Mapa mental ou quadro comparativo gerado pela IA"},
+{id:"w3",t:"20 questões estilo ENEM",time:"40min",d:"Treino com texto-base e interdisciplinaridade (Gerador)"},
+{id:"w4",t:"Correção ativa",time:"20min",d:"Cada erro explicado + registrado no Caderno de Erros"},
+{id:"w5",t:"Flashcards dos erros",time:"10min",d:"Todo erro vira flashcard no ciclo D+1→D+30"},
+{id:"w6",t:"Revisão espaçada",time:"10min",d:"Fila de hoje do Caderno de Erros"},
+{id:"w7",t:"Pomodoro de leitura ativa",time:"25min",d:"Leitura de conteúdo ou prática de espanhol com timer (aba Workflow)"}
+];
+
+/* ================= STORAGE ================= */
+const store = {
+  get(k, fb){ try{ const v = localStorage.getItem('ma_'+k); return v? JSON.parse(v): fb; }catch(e){ return fb; } },
+  set(k, v){ localStorage.setItem('ma_'+k, JSON.stringify(v)); }
+};
+let workflowState = store.get('workflow', {});
+let cardsDecks = store.get('decks', [{id:'d1', nome:'ENEM 2027 · Medicina'}]);
+let cardsData = store.get('cards', []);
+let cardsCfg = store.get('cardsCfg', {deckAtivo:'d1', limite:30, embaralhar:true});
+let cardsFiltro = {busca:'', status:'todos'};
+let sessaoCards = null;
+let prevCardsImport = null;
+let novoBaralhoAberto = false;
+let matrizState = store.get('matriz', {});
+let erros = store.get('erros', []);
+let simulados = store.get('simulados', []);
+let currentSection = 'inicio';
+// língua estrangeira do ENEM: o aluno escolhe Espanhol ou Inglês; o conteúdo-base está em Espanhol e é adaptado na tela
+let lingua = store.get('lingua', 'espanhol');
+function L(txt){
+  if (lingua !== 'ingles' || !txt) return txt;
+  return String(txt).replace(/espanhol-português/g,'inglês-português').replace(/Espanhol/g,'Inglês').replace(/espanhol/g,'inglês').replace(/ESPANHOL/g,'INGLÊS');
+}
+function traduzirTela(raiz){
+  if (lingua !== 'ingles' || !raiz) return;
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) { const t = L(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+  raiz.querySelectorAll('[placeholder]').forEach(e => { e.placeholder = L(e.placeholder); });
+}
+function escolherLingua(l){ lingua = l; store.set('lingua', l); toast(l==='ingles' ? '🇺🇸 Língua estrangeira: Inglês' : '🇪🇸 Língua estrangeira: Espanhol'); render(); }
+function seletorLingua(){
+  return `<div class="row" style="gap:6px;margin-top:8px"><span class="pill ${lingua==='espanhol'?'on':''}" onclick="escolherLingua('espanhol')">🇪🇸 Espanhol</span><span class="pill ${lingua==='ingles'?'on':''}" onclick="escolherLingua('ingles')">🇺🇸 Inglês</span></div>`;
+}
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.opacity=1; setTimeout(()=>t.style.opacity=0,2200); }
+function copyText(txt){
+  txt = L(txt);
+  const done=()=>toast('✔ Copiado!');
+  const fallback=()=>{
+    const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('Selecione e copie manualmente'); }
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done).catch(fallback); } else fallback();
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+const hoje = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const dstr = d => d.toISOString().slice(0,10);
+
+/* ================= NAV ================= */
+function buildNav(){
+  const trava = n => (!LIVRES.includes(n.id) && !liberado()) ? ' <span class="cadeado">🔒</span>' : '';
+  $('#sideNav').innerHTML = NAV.map(n=>`<button class="nav-btn ${n.id===currentSection?'active':''}" onclick="go('${n.id}')"><span class="ic">${n.ic}</span>${n.label}${trava(n)}</button>`).join('');
+  $('#topNav').innerHTML = `<img src="logo-medaura.png" alt="MedAura"><b>MEDAURA</b><nav>${NAV.map(n=>`<button class="nav-btn ${n.id===currentSection?'active':''}" onclick="go('${n.id}')">${n.label}${trava(n)}</button>`).join('')}</nav>`;
+  if (window.ACESSO) ACESSO.faixa();
+}
+function go(id){
+  if (!LIVRES.includes(id) && !liberado()) { if (window.ACESSO) ACESSO.abrir(id); return; }
+  currentSection=id;
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('onclick')==="go('"+id+"')");
+  });
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ================= SECTIONS ================= */
+function render(){
+  buildNav();
+  const main=$('#main');
+  const r = {
+    inicio:renderInicio, raiox:renderRaiox, pilares:renderPilares, prompts:renderPrompts,
+    gerador:renderGerador, plano:renderPlano, metodo:renderMetodo, matriz:renderMatriz,
+    workflow:renderWorkflow, erros:renderErros, simulados:renderSimulados, cards:renderCards, fontes:renderFontes, config:renderConfig
+  };
+  if (!LIVRES.includes(currentSection) && !liberado()) currentSection = 'inicio';
+  main.innerHTML = (window.ACESSO ? ACESSO.faixaHTML() : '') + r[currentSection]();
+  traduzirTela(main); traduzirTela(document.getElementById('sideNav')); traduzirTela(document.getElementById('topNav'));
+  if(currentSection==='inicio') tickCountdown();
+}
+
+function renderInicio(){
+  return `
+  <div class="hero">
+    <img class="logo-big" src="logo-medaura.png" alt="MedAura" style="border:none;box-shadow:none;background:none">
+    <h2>Como usar <em>IA</em> para se preparar para o ENEM 2027 rumo à Medicina</h2>
+    <p>MEDAURA unifica o método: tradução da matriz do ENEM, material ativo, treino com texto-base, revisão espaçada, simulados com estimativa de nota — integrado ao seu Caderno de Erros, Matriz do ENEM e Pomodoro. Plano anual até novembro de 2027, com Espanhol desde o primeiro mês.</p>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><b>${erros.length}</b><span>erros no caderno</span></div>
+    <div class="stat"><b>${erros.filter(e=>e.dominado).length}</b><span>temas dominados ✅</span></div>
+    <div class="stat"><b>${erros.filter(e=>!e.dominado && e.proxRev<=dstr(hoje())).length}</b><span>revisões para hoje</span></div>
+    <div class="stat"><b>${Math.round(Object.values(matrizState).filter(v=>v==='dominei').length/TOPICOS.length*100)}%</b><span>matriz dominada</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>⚡ Comece agora</h3><p style="margin-bottom:12px">Sua fila de revisão e o workflow diário são o motor do método. Marque as tarefas de hoje e zere os erros pendentes.</p>
+      <div class="row"><button class="btn btn-grad" onclick="go('workflow')">Abrir Workflow</button><button class="btn btn-soft" onclick="go('erros')">Caderno de Erros</button><button class="btn btn-soft" onclick="go('simulados')">Simulados</button></div></div>
+    <div class="card"><h3>🌎 Sua língua estrangeira no ENEM</h3><p>Na inscrição do ENEM você escolhe Espanhol ou Inglês. O app adapta prompts, plano, matriz e gerador à sua escolha.</p>${seletorLingua()}</div>
+    <div class="card"><h3>🧭 Mapa do app</h3><p>◎ <b>Raio-X</b>: como é o ENEM · ❖ <b>Pilares</b>: o método · ✎ <b>Prompts</b>: biblioteca pronta · ⚡ <b>Gerador</b>: prompts sob medida · ⊞ <b>Matriz</b>: controle dos 35 tópicos · ▣ <b>Simulados</b>: nota estimada · ▥ <b>Flashcards</b>: revisão espaçada · ❑ <b>Fontes</b>: estrutura NotebookLM.</p></div>
+  </div>
+  <footer>MEDAURA · Preparação para o ENEM 2027 com foco em Medicina. Conteúdo baseado na matriz de referência do INEP. Datas oficiais a confirmar pelo INEP.</footer>`;
+}
+let _cdInt=null;
+function tickCountdown(){
+  const el=$('#count'); if(!el) return;
+  const upd=()=>{
+    const diff=PROVA - new Date();
+    if(diff<=0){ el.innerHTML='<div class="c"><b>HOJE</b><span>dia de prova</span></div>'; return; }
+    const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60, s=Math.floor(diff/1e3)%60;
+    el.innerHTML=[['dias',d],['horas',h],['min',m],['seg',s]].map(x=>`<div class="c"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  };
+  upd(); if(_cdInt) clearInterval(_cdInt); _cdInt=setInterval(upd,1000);
+}
+
+function renderRaiox(){
+  const dias=[
+    {nome:"Dia 1 · Domingo",areas:[
+      {n:"Linguagens, Códigos e suas Tecnologias (+ Espanhol)",q:45},
+      {n:"Ciências Humanas e suas Tecnologias",q:45}
+    ],extra:"+ Redação (texto dissertativo-argumentativo)"},
+    {nome:"Dia 2 · Domingo seguinte",areas:[
+      {n:"Ciências da Natureza e suas Tecnologias",q:45},
+      {n:"Matemática e suas Tecnologias",q:45}
+    ],extra:""}
+  ];
+  return `<h1 class="sec">Raio-X do ENEM</h1><p class="sub">180 questões objetivas · 5 alternativas (A a E) · 2 domingos de prova + redação · provas previstas para novembro de 2027 (datas oficiais a confirmar pelo INEP).</p>
+  <div class="grid g2">${dias.map(d=>`
+    <div class="card"><span class="badge b-roxo">${d.nome}</span>
+      <div style="margin-top:12px;display:grid;gap:9px">${d.areas.map(a=>`
+        <div class="row" style="gap:12px;padding:11px;border-radius:12px;background:#FAF9FE;border:1px solid var(--line)">
+          <div style="min-width:46px;height:46px;border-radius:12px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px">${a.q}q</div>
+          <div><b style="font-size:13px">${a.n}</b></div>
+        </div>`).join('')}
+      </div>${d.extra?`<p style="margin-top:10px;font-size:12px;color:var(--muted)">${d.extra}</p>`:''}</div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:14px"><span class="badge b-verde">MATRIZ DETALHADA · 35 TÓPICOS</span>
+    <div class="scroll-list" style="margin-top:10px">${TOPICOS.map((t,i)=>`<div class="topic"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${t}</span></div>`).join('')}</div>
+    <div style="margin-top:10px;padding:11px;border-radius:12px;background:#FEF3DD;border:1px solid #F6DEAE;font-size:12px;color:#B45309"><b>Importante:</b> o ENEM usa a TRI (Teoria de Resposta ao Item) — a nota não é a simples contagem de acertos, e acertar por padrão aleatório tende a reduzir a nota. Muitos cursos de Medicina ainda aplicam peso extra a Redação e Ciências da Natureza na nota de corte; confirme os pesos de cada instituição que você vai pleitear.</div>
+  </div>`;
+}
+
+function renderPilares(){
+  return `<h1 class="sec">5 Pilares IA — O Método</h1><p class="sub">A sequência que transforma a matriz do ENEM em aprovação.</p>
+  <div class="grid g5">${PILARES.map(p=>`
+    <div class="card" style="display:flex;flex-direction:column">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px">${p.n}</div>
+      <h3 style="margin-top:10px">${p.t}</h3><p>${p.d}</p>
+      <span class="badge b-verde" style="margin-top:auto;width:fit-content">${p.c}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderPrompts(){
+  return `<h1 class="sec">Biblioteca de Prompts Prontos</h1><p class="sub">Copie, cole na sua IA (Meta AI, ChatGPT, Claude, Kimi ou NotebookLM) e gere material em 2 min. Todos já no formato ENEM, com bloco dedicado a Espanhol.</p>
+  <div class="grid g2">${PROMPTS.map(c=>`
+    <div class="card"><span class="badge ${c.cls}">${c.cat}</span>
+      <div style="margin-top:10px">${c.items.map((p,i)=>`
+        <div class="prompt-item"><span style="color:var(--muted);font-family:monospace;font-size:11px">${i+1}.</span>
+        <span class="txt">${p}</span>
+        <button class="btn btn-soft btn-sm copy-btn" onclick='copyText(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Copiar</button></div>`).join('')}
+      </div></div>`).join('')}
+  </div>`;
+}
+
+let genTema=null, genMode='questoes', genDuvida={};
+function renderGerador(){
+  return `<h1 class="sec">Gerador de Questões ENEM</h1><p class="sub">Escolha o tema, descreva sua dúvida (opcional) e gere um prompt mestre otimizado para colar na IA.</p>
+  <div class="grid g2">${GERADOR.map(t=>`
+    <div class="card" style="${genTema===t.id?'outline:2px solid var(--roxo-500)':''}">
+      <div class="row" style="justify-content:space-between"><span class="badge ${t.cor}">${t.badge}</span><span style="font-size:10px;color:var(--muted);font-family:monospace">${t.id}</span></div>
+      <h3 style="margin-top:8px">${t.nome}</h3><p>${t.desc}</p>
+      <textarea placeholder="Pergunta específica (opcional). Se você escrever aqui, a resposta foca NELA — ex.: Explique a 2ª Lei de Mendel com um exemplo de heredograma" oninput="genDuvida['${t.id}']=this.value">${esc(genDuvida[t.id]||'')}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-dark btn-sm" onclick="gen('${t.id}','questoes')">Gerar Questões ENEM</button>
+        <button class="btn btn-soft btn-sm" onclick="gen('${t.id}','flashcards')">Flashcards</button>
+        <button class="btn btn-verde btn-sm" onclick="gen('${t.id}','resumo')">Resumo + Mapa</button>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><h3>Prompt Gerado · pronto para colar</h3><span class="badge b-verde" id="genBadge"></span></div>
+    <div class="gen-out" id="genOut" style="margin-top:10px">Clique em um dos botões acima. O prompt mestre aparecerá aqui.</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-grad" onclick="copyGen()">Copiar Prompt</button>
+      <button class="btn btn-soft" onclick="copyText(document.getElementById('genOut').textContent)">Copiar como texto</button>
+      <span style="font-size:11px;color:var(--muted)">Depois cole na IA e peça "agora explique como isso pode cair no ENEM, com texto-base" para aprofundar.</span>
+    </div>
+  </div>`;
+}
+function gen(id, mode){
+  genTema=id; genMode=mode;
+  const t=GERADOR.find(x=>x.id===id);
+  const bruta=(genDuvida[id]||'').trim();
+  const temPergunta=bruta.length>0;
+  const duvida=temPergunta? bruta : "Aluno do 3º ano do Ensino Médio, mirando aprovação em Medicina no ENEM 2027; tem dificuldade em interpretar textos longos e conectar teoria com questões contextualizadas.";
+  let tarefa="";
+  if(mode==='questoes') tarefa=temPergunta
+    ? "Crie 10 questões inéditas estilo ENEM, com 5 alternativas (A a E) e texto-base contextualizado, focadas especificamente na pergunta do aluno abaixo — não no tópico geral inteiro. Não revele o gabarito: espere eu responder. Depois, corrija e explique cada alternativa, mostrando o raciocínio que leva à resposta certa."
+    : "Crie 10 questões inéditas estilo ENEM com 5 alternativas (A a E), com texto-base contextualizado e interdisciplinar, como nas provas reais. Não revele o gabarito: espere eu responder. Depois, corrija e explique por que cada alternativa está certa ou errada.";
+  if(mode==='flashcards') tarefa=temPergunta
+    ? "Crie de 8 a 15 flashcards focados especificamente na pergunta do aluno abaixo — não no tópico geral inteiro, cada um testando um único fato ou conceito. Responda SOMENTE com uma tabela markdown de exatamente 2 colunas, cabeçalho 'Frente' e 'Verso', sem texto fora da tabela."
+    : "Crie 15 flashcards cobrindo o tópico, cada um testando um único fato ou conceito (conceitos-chave, fórmulas, datas, classificações). Responda SOMENTE com uma tabela markdown de exatamente 2 colunas, cabeçalho 'Frente' e 'Verso', sem texto fora da tabela.";
+  if(mode==='resumo') tarefa=temPergunta
+    ? "Responda à pergunta específica do aluno abaixo, de forma completa e direta, do tamanho necessário para explicar bem esse ponto — nem mais curto, nem mais longo. Inclua mapa mental, quadro comparativo ou exemplos práticos quando ajudar."
+    : "Crie um resumo completo do tópico em tópicos hierárquicos + mapa mental em markdown + quadro comparativo + 3 exemplos práticos ligados ao cotidiano ou à área de saúde, formatado para estudo ativo de 15 min.";
+  const blocoFoco = temPergunta
+    ? `PERGUNTA ESPECÍFICA DO ALUNO (responda a ISSO como foco central — não se estenda ao tópico geral inteiro): ${duvida}`
+    : `PERFIL DO ALUNO: ${duvida}`;
+  const linguaEspanhol = id==='espanhol' ? '\nIDIOMA: produza o texto-base e, se fizer sentido, parte das alternativas em espanhol, como no ENEM real. Explique o vocabulário difícil entre parênteses.' : '';
+  const prompt=`Atue como professor especialista no ENEM, com foco em alunos que querem aprovação em Medicina.
+
+PROVA: ENEM 2027 — foco em Medicina.
+TÓPICO GERAL (contexto do assunto, não uma lista do que precisa cobrir): ${t.nome} — ${t.desc}
+${blocoFoco}
+TAREFA: ${tarefa}${linguaEspanhol}
+
+REGRAS:
+${temPergunta? '- Responda primeiro e principalmente à pergunta específica acima. Só toque em outros pontos do tópico geral se forem indispensáveis para responder a ela.' : '- Cubra o tópico geral de forma organizada.'}
+- Estilo ENEM: texto-base contextualizado, interdisciplinar, sem "pegadinha de lei" — o foco é interpretação e raciocínio
+- Cite fontes, fórmulas ou conceitos apenas quando forem realmente pertinentes à pergunta — não force citação sem relação direta
+- Destaques em negrito, formato organizado para estudo ativo
+- Se gerar questões, explique o raciocínio de cada alternativa como se estivesse aplicando a lógica da TRI (por que a questão discrimina quem sabe de quem não sabe)`;
+  document.getElementById('genOut').textContent=L(prompt);
+  document.getElementById('genBadge').textContent=L(t.nome);
+  render();
+  document.getElementById('genOut').textContent=L(prompt);
+  document.getElementById('genBadge').textContent=L(t.nome);
+  toast('⚡ Prompt gerado');
+}
+function copyGen(){ copyText(document.getElementById('genOut').textContent); }
+
+// mês de cada etapa do plano (ano*12+mês); a etapa atual ganha o destaque "você está aqui"
+const PLANO_MES = [2026*12+9, 2026*12+11, 2027*12+0, 2027*12+1, 2027*12+2, 2027*12+3, 2027*12+4, 2027*12+5, 2027*12+6, 2027*12+7, 2027*12+8, 2027*12+9, 2027*12+10];
+function etapaAtual(){ const d=new Date(), m=d.getFullYear()*12+d.getMonth(); let k=0; PLANO_MES.forEach((v,i)=>{ if(m>=v) k=i; }); return m<PLANO_MES[0]?0:k; }
+function renderPlano(){
+  const atual = etapaAtual();
+  return `<h1 class="sec">Plano ENEM 2027 — rumo à Medicina</h1><p class="sub">Plano anual até novembro de 2027, mês a mês, com as 4 áreas, redação e espanhol desde o início. A etapa deste mês aparece destacada.</p>
+  <div class="grid g2">${PLANO.map((p,i)=>`
+    <div class="card" style="${i===atual?'outline:3px solid var(--roxo-500);box-shadow:0 10px 30px -10px rgba(124,58,237,.45)':''}${i<atual?';opacity:.6':''}">${i===atual?'<span class="badge b-roxo" style="margin-bottom:8px">📍 Você está aqui</span>':''}<div class="row"><span class="badge b-verm">${p.sem}</span><b style="font-size:14px">${p.t}</b></div>
+    <p style="margin-top:8px">${p.foco}</p>
+    <div style="margin-top:10px;display:grid;gap:6px">${p.tarefas.map(t=>`<div style="font-size:12.5px;display:flex;gap:8px"><span style="color:var(--verde-600)">•</span><span>${t}</span></div>`).join('')}</div></div>`).join('')}
+  </div>`;
+}
+
+function renderMetodo(){
+  return `<h1 class="sec">Método ENEM — TRI e Leitura Estratégica</h1><p class="sub">As 3 coisas que mais pesam na nota do ENEM — e como treinar cada uma.</p>
+  <div class="grid g3">
+    <div class="card"><span class="badge b-verm">Chave 1 · TRI não é contagem simples</span><h3 style="margin-top:8px">Consistência conta mais que sorte</h3><p>Na Teoria de Resposta ao Item, um padrão de respostas inconsistente (acertar as difíceis e errar as fáceis do mesmo jeito) pesa contra você. Treine do fácil para o difícil e não "chute em série" no fim da prova.</p></div>
+    <div class="card"><span class="badge b-ouro">Chave 2 · Leia o comando antes do texto</span><h3 style="margin-top:8px">Textos longos, tempo curto</h3><p>Leia primeiro o que a questão pergunta, depois volte ao texto-base procurando só o trecho que responde. Isso economiza minutos preciosos nas 45 questões de cada área.</p></div>
+    <div class="card"><span class="badge b-roxo">Chave 3 · Interdisciplinaridade</span><h3 style="margin-top:8px">As áreas se conectam</h3><p>Geografia cruza com Atualidades, Biologia cruza com Saúde e Química, Matemática aparece disfarçada de gráfico em Humanas e Natureza. Treine conectar temas, não só memorizar por disciplina isolada.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px;background:var(--ink);color:#fff;border-color:var(--ink)">
+    <b>Estratégia de prova:</b> <span style="font-size:12.5px;line-height:1.7;color:#D6D3E0">1) Responda primeiro o que você domina — não siga a ordem do caderno. 2) Deixe para o fim as questões com texto muito longo. 3) Nunca deixe questão em branco por medo da TRI — chute consciente (eliminando alternativas) ainda é melhor que branco. 4) Reserve os últimos 15 min para revisar o cartão-resposta, não o conteúdo.</span>
+  </div>`;
+}
+
+const MSTATUS=[['nao','Não iniciado'],['estudo','Em estudo'],['revisando','Revisando'],['dominei','Dominei ✅']];
+function renderMatriz(){
+  const done=Object.values(matrizState).filter(v=>v==='dominei').length;
+  const pct=Math.round(done/TOPICOS.length*100);
+  return `<h1 class="sec">Matriz do ENEM — 35 tópicos</h1><p class="sub">Seu painel de domínio da matriz de referência (4 áreas + redação). Atualize o status conforme estuda.</p>
+  <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Progresso geral</b><b style="font-size:13px;color:var(--roxo-700)">${done}/${TOPICOS.length} dominados · ${pct}%</b></div>
+  <div class="progress" style="margin-top:8px"><div style="width:${pct}%"></div></div></div>
+  ${TOPICOS.map((t,i)=>`
+    <div class="mrow"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="tp">${t}</span>
+    <select onchange="matrizState[${i}]=this.value;store.set('matriz',matrizState);render()">
+      ${MSTATUS.map(s=>`<option value="${s[0]}" ${matrizState[i]===s[0]?'selected':''}>${s[1]}</option>`).join('')}
+    </select></div>`).join('')}`;
+}
+
+let pomo={left:25*60, total:25*60, running:false, mode:'focus'};
+let _pomoInt=null;
+function renderWorkflow(){
+  const done=Object.values(workflowState).filter(Boolean).length;
+  const totalMin=WORKFLOW.reduce((a,w)=>a+parseInt(w.time),0);
+  return `<h1 class="sec">Workflow Diário + Pomodoro</h1><p class="sub">Sequência diária do método (~130 min) + timer de foco para leitura seca.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Checklist de hoje</h3><span class="badge b-verde">${done}/${WORKFLOW.length} · ${totalMin}min</span></div>
+      <div style="display:grid;gap:8px">${WORKFLOW.map(w=>`
+        <label class="chk ${workflowState[w.id]?'done':''}"><input type="checkbox" ${workflowState[w.id]?'checked':''} onchange="workflowState['${w.id}']=this.checked;store.set('workflow',workflowState);render()">
+        <span style="flex:1"><span class="t">${w.t}</span><div class="d">${w.d}</div></span><span class="time">${w.time}</span></label>`).join('')}
+      </div>
+      <div class="row" style="margin-top:12px"><div class="progress" style="flex:1"><div style="width:${done/WORKFLOW.length*100}%"></div></div>
+      <button class="btn btn-verm btn-sm" onclick="workflowState={};store.set('workflow',workflowState);render()">Zerar hoje</button></div>
+    </div>
+    <div class="card">
+      <h3>⏱ Pomodoro</h3>
+      <div class="pomo">
+        <div class="clock" id="pomoClock">${fmt(pomo.left)}</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px" id="pomoMode">${pomo.mode==='focus'?'Foco — leitura seca':'Pausa'}</div>
+        <div class="progress" style="margin:14px 0"><div id="pomoBar" style="width:${(1-pomo.left/pomo.total)*100}%"></div></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn btn-grad" onclick="pomoToggle()" id="pomoBtn">${pomo.running?'Pausar':'Iniciar'}</button>
+          <button class="btn btn-soft btn-sm" onclick="pomoSet(25)">25 min</button>
+          <button class="btn btn-soft btn-sm" onclick="pomoSet(5)">5 min</button>
+          <button class="btn btn-verm btn-sm" onclick="pomoReset()">Reset</button>
+        </div>
+        <p style="margin-top:12px;font-size:11.5px">Dica: use o pomodoro de 25 min para leitura ativa de um capítulo, revisão de fórmulas ou vocabulário de espanhol, com o celular longe.</p>
+      </div>
+    </div>
+  </div>`;
+}
+function fmt(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function beep(){ try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; g.gain.setValueAtTime(.15,ctx.currentTime); o.start(); o.stop(ctx.currentTime+.5); }catch(e){} }
+function pomoToggle(){
+  pomo.running=!pomo.running;
+  if(pomo.running){ _pomoInt=setInterval(()=>{ pomo.left--; pomoUI(); if(pomo.left<=0){ clearInterval(_pomoInt); pomo.running=false; beep(); toast('⏱ Tempo!'); pomo.mode=pomo.mode==='focus'?'break':'focus'; pomo.left=pomo.total=pomo.mode==='focus'?25*60:5*60; } },1000); }
+  else clearInterval(_pomoInt);
+  render();
+}
+function pomoSet(m){ clearInterval(_pomoInt); pomo={left:m*60,total:m*60,running:false,mode:m===25?'focus':'break'}; render(); }
+function pomoReset(){ clearInterval(_pomoInt); pomo={left:pomo.total,total:pomo.total,running:false,mode:pomo.mode}; render(); }
+function pomoUI(){ const c=document.getElementById('pomoClock'), b=document.getElementById('pomoBar'); if(c){ c.textContent=fmt(pomo.left); b.style.width=(1-pomo.left/pomo.total)*100+'%'; } }
+
+let erroFiltro={disc:'', tipo:'', status:'ativos'};
+function renderErros(){
+  const h=dstr(hoje());
+  const fila=erros.filter(e=>!e.dominado && e.proxRev<=h);
+  const ativos=erros.filter(e=>!e.dominado);
+  const max=Math.max(1,...Object.keys(DISC).map(k=>ativos.filter(e=>e.disc===k).length));
+  return `<h1 class="sec">Caderno de Erros — Revisão Espaçada</h1><p class="sub">Todo erro vira revisão automática no ciclo D+1 → D+3 → D+7 → D+15 → D+30. Domine o tema para concluir.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>＋ Registrar novo erro</h3>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+        <div><label>Disciplina</label><select id="eDisc">${Object.keys(DISC).map(k=>`<option value="${k}">${DISC[k]}</option>`).join('')}</select></div>
+        <div><label>Tipo de erro</label><select id="eTipo">${TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      </div>
+      <label>Origem</label><input id="eFonte" placeholder="Ex.: Simulado 2 · questão 14">
+      <label>Tema</label><input id="eTema" placeholder="Ex.: Genética — Leis de Mendel">
+      <label>O que eu errei</label><textarea id="eErro" placeholder="Por que a alternativa errada parecia certa?"></textarea>
+      <label>Ponto-chave correto</label><textarea id="eCorr" placeholder="O que lembrar da próxima vez"></textarea>
+      <button class="btn btn-grad" style="margin-top:12px" onclick="addErro()">Adicionar ao caderno</button>
+    </div>
+    <div class="card">
+      <h3>🔥 Fila de hoje (${fila.length})</h3>
+      ${fila.length? fila.map(e=>erroCard(e,true)).join('') : '<p style="padding:20px 0;text-align:center">🎉 Nada para revisar hoje. Registre erros de simulados e questões.</p>'}
+      <h3 style="margin-top:16px">Mapa de fraquezas</h3>
+      ${Object.keys(DISC).map(k=>{const n=ativos.filter(e=>e.disc===k).length;return `
+        <div class="bar-row"><span style="font-size:11.5px">${DISC[k]}</span><div class="bar"><div style="width:${n/max*100}%;background:var(--grad)"></div></div><b>${n}</b></div>`;}).join('')}
+      <p style="font-size:11px;margin-top:6px">A disciplina com mais erros é sua prioridade de estudo da semana.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:12px">
+      <select style="max-width:220px" onchange="erroFiltro.disc=this.value;render()"><option value="">Todas as disciplinas</option>${Object.keys(DISC).map(k=>`<option value="${k}" ${erroFiltro.disc===k?'selected':''}>${DISC[k]}</option>`).join('')}</select>
+      <select style="max-width:220px" onchange="erroFiltro.tipo=this.value;render()"><option value="">Todos os tipos</option>${TIPOS.map(t=>`<option ${erroFiltro.tipo===t?'selected':''}>${t}</option>`).join('')}</select>
+      <span class="pill ${erroFiltro.status==='ativos'?'on':''}" onclick="erroFiltro.status='ativos';render()">Em andamento</span>
+      <span class="pill ${erroFiltro.status==='dominados'?'on':''}" onclick="erroFiltro.status='dominados';render()">Dominados ✅</span>
+    </div>
+    <div id="erroLista">${listaErrosHTML()}</div>
+  </div>`;
+}
+function erroCard(e, naFila){
+  const atraso=!e.dominado && e.proxRev<dstr(hoje());
+  return `<div class="erro ${e.disc}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div style="flex:1;min-width:0">
+        <div class="row" style="gap:5px;margin-bottom:6px">
+          <span class="tag t-${e.disc}">${DISC[e.disc]}</span><span class="tag t-gray">${e.tipo}</span>
+          ${e.dominado?'<span class="tag t-dom">DOMINADO ✅</span>':naFila?'<span class="tag t-hoje">REVISAR HOJE</span>':atraso?'<span class="tag t-hoje">EM ATRASO</span>':`<span class="tag t-rev">rev. ${e.proxRev}</span>`}
+        </div>
+        <b style="font-size:13px">${esc(e.tema)}</b>
+        <p style="font-size:12px;margin-top:4px">${esc(e.temaErro)}</p>
+        ${e.corrig?`<div class="corr">✅ <b>Ponto-chave:</b> ${esc(e.corrig)}</div>`:''}
+        <p style="font-size:10.5px;margin-top:6px">${e.fonte?esc(e.fonte)+' · ':''}registrado em ${e.criado} · ${e.revs} revisão(ões) · etapa ${Math.min(e.etapa+1,CICLO.length)}/${CICLO.length}</p>
+      </div>
+      <div class="row" style="flex-shrink:0">
+        ${e.dominado?`<button class="btn btn-soft btn-sm" onclick="voltarFila(${e.id})">↩ Reabrir</button>`:`<button class="btn btn-verde btn-sm" onclick="revisei(${e.id})">✔ Revisei</button>`}
+        <button class="btn btn-verm btn-sm" onclick="excluirErro(${e.id})">✖</button>
+      </div>
+    </div></div>`;
+}
+function listaErrosHTML(){
+  let lista=erros.filter(e=>(erroFiltro.status==='dominados')===e.dominado);
+  if(erroFiltro.disc) lista=lista.filter(e=>e.disc===erroFiltro.disc);
+  if(erroFiltro.tipo) lista=lista.filter(e=>e.tipo===erroFiltro.tipo);
+  return lista.length? lista.map(e=>erroCard(e,false)).join('') : '<p style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px">Nenhum registro com esses filtros.</p>';
+}
+function addErro(){
+  const tema=document.getElementById('eTema').value.trim(), erro=document.getElementById('eErro').value.trim();
+  if(!tema||!erro){ toast('Preencha TEMA e O QUE EU ERREI'); return; }
+  const rev=new Date(hoje()); rev.setDate(rev.getDate()+1);
+  erros.unshift({id:Date.now(),disc:document.getElementById('eDisc').value,tipo:document.getElementById('eTipo').value,
+    fonte:document.getElementById('eFonte').value.trim(),tema,temaErro:erro,corrig:document.getElementById('eCorr').value.trim(),
+    etapa:0,proxRev:dstr(rev),dominado:false,criado:dstr(hoje()),revs:0});
+  store.set('erros',erros); toast('✅ Erro registrado — 1ª revisão amanhã'); render();
+}
+function revisei(id){
+  const e=erros.find(x=>x.id===id); if(!e) return;
+  e.etapa++; e.revs++;
+  if(e.etapa>=CICLO.length){ e.dominado=true; e.proxRev=null; toast('🏆 Tema dominado!'); }
+  else{ const d=new Date(hoje()); d.setDate(d.getDate()+CICLO[e.etapa]); e.proxRev=dstr(d); toast('✔ Próxima revisão em '+CICLO[e.etapa]+' dias'); }
+  store.set('erros',erros); render();
+}
+function voltarFila(id){
+  const e=erros.find(x=>x.id===id); if(!e) return;
+  e.dominado=false; e.etapa=0; const d=new Date(hoje()); d.setDate(d.getDate()+1); e.proxRev=dstr(d);
+  store.set('erros',erros); render(); toast('↩ Devolvido à fila');
+}
+function excluirErro(id){ if(confirm('Excluir este registro?')){ erros=erros.filter(x=>x.id!==id); store.set('erros',erros); render(); } }
+
+/* ================= FLASHCARDS IA ================= */
+function cardsDo(deckId){ return cardsData.filter(c=>c.deck===deckId); }
+function deckDe(id){ return cardsDecks.find(d=>d.id===id) || cardsDecks[0]; }
+function vencidosCards(deckId){ const h=dstr(hoje()); return cardsData.filter(c=>c.deck===deckId && !c.dominado && c.proxRev<=h); }
+function novosCards(deckId){ return cardsData.filter(c=>c.deck===deckId && c.etapa===0 && !c.ultima); }
+
+function limpaLinha(s){
+  return String(s||'')
+    .replace(/^\s*[-*•]\s+/,'').replace(/^\s*\d+\s*[\.\)\-–]\s+/,'')
+    .replace(/^\*\*([^*]+)\*\*$/,'$1').trim();
+}
+function parseCards(txt){
+  const out=[];
+  const linhas=String(txt||'').replace(/\r/g,'').split('\n');
+
+  // formato do gerador: P: ... | R: ... | T: tag (opcional)
+  const pr = linhas.map(l=>l.match(/^\s*P:\s*(.+?)\s*\|\s*R:\s*(.+?)(?:\s*\|\s*T:\s*(.+?))?\s*$/i)).filter(Boolean);
+  if(pr.length){ pr.forEach(m=>out.push([limpaLinha(m[1]), limpaLinha(m[2])])); return out; }
+
+  // tabela markdown / TSV — reconhece cabeçalho (Frente/Verso) e ignora coluna de número
+  const tab=[];
+  linhas.forEach(l=>{
+    if(/^\s*\|?\s*[-–—:\s|]+\s*\|?\s*$/.test(l) && l.includes('-')) return;
+    let cols=null;
+    if(l.includes('|')){ cols=l.split('|').map(x=>x.trim()); if(cols[0]==='')cols.shift(); if(cols[cols.length-1]==='')cols.pop(); }
+    else if(l.includes('\t')){ cols=l.split('\t').map(x=>x.trim()); }
+    if(cols && cols.length>=2 && cols[0] && cols[1]) tab.push(cols);
+  });
+  if(tab.length){
+    const hdr=tab[0].map(x=>limpaLinha(x).toLowerCase());
+    const fRe=/frente|pergunta|quest[aã]o|termo|^p$|^q$/, vRe=/verso|resposta|^r$|^a$/;
+    let fi=-1, vi=-1;
+    hdr.forEach((h,i)=>{
+      if(h.length>60) return;
+      if(vRe.test(h)){ if(vi<0) vi=i; }
+      else if(fRe.test(h)){ if(fi<0) fi=i; }
+    });
+    let dados=tab, temCab=false;
+    if(fi>=0 && vi>=0 && fi!==vi){ temCab=true; dados=tab.slice(1); }
+    else{
+      const num=/^\**\s*#?\s*\d+\s*[\.\)]?\s*\**$/;
+      if(tab.every(c=>c.length>=3 && num.test(c[0].trim()))) dados=tab.map(c=>c.slice(1));
+      else if(/^(frente|pergunta|quest[aã]o|termo)$/i.test(limpaLinha(tab[0][0]))) dados=tab.slice(1);
+    }
+    dados.forEach(c=>{
+      let f, v;
+      if(temCab){ f=limpaLinha(c[fi]||''); v=limpaLinha(c[vi]||''); }
+      else { f=limpaLinha(c[0]); v=limpaLinha(c.slice(1).join(' · ')); }
+      if(f && v) out.push([f,v]);
+    });
+    if(out.length) return out;
+  }
+
+  // Frente:/Verso:
+  const rF=/^\s*\**\s*(frente|pergunta|p)\s*\**\s*[:：]/i, rV=/^\s*\**\s*(verso|resposta|r)\s*\**\s*[:：]/i;
+  if(linhas.some(l=>rF.test(l)) && linhas.some(l=>rV.test(l))){
+    let f=null, buf=[], lado=null;
+    const fechar=()=>{ if(f && buf.length){ const v=limpaLinha(buf.join(' ')); if(v) out.push([f,v]); } f=null; buf=[]; };
+    linhas.forEach(l=>{
+      if(rF.test(l)){ fechar(); f=limpaLinha(l.replace(rF,'')); lado='f'; }
+      else if(rV.test(l) && f){ buf=[l.replace(rV,'')]; lado='v'; }
+      else if(lado==='v' && l.trim()) buf.push(l);
+    });
+    fechar();
+    if(out.length) return out;
+  }
+
+  // pares de linha
+  const nv=linhas.map(l=>l.trim()).filter(l=>l);
+  if(nv.length>=2 && nv.length%2===0){
+    for(let i=0;i<nv.length;i+=2){ const f=limpaLinha(nv[i]), v=limpaLinha(nv[i+1]); if(f&&v) out.push([f,v]); }
+  }
+  return out;
+}
+
+function novoCardObj(f,v,deck){ return {id:Date.now()+Math.floor(Math.random()*1000), deck, f, v, etapa:0, proxRev:dstr(hoje()), dominado:false, criado:dstr(hoje()), revs:0, acertos:0, erros:0, ultima:null}; }
+function agendarCard(c, nota){
+  const h=dstr(hoje()); c.ultima=h;
+  if(nota===1){ c.erros++; c.etapa=0; c.dominado=false; c.proxRev=h; return {txt:'de novo hoje'}; }
+  c.acertos++; c.revs++;
+  let e=c.etapa;
+  if(nota===2) e=Math.max(1,e); else if(nota===3) e=e+1; else e=Math.min(CICLO.length,e+2);
+  c.etapa=Math.min(e,CICLO.length);
+  if(c.etapa>=CICLO.length){ c.dominado=true; c.proxRev=null; return {txt:'dominado'}; }
+  const d=new Date(hoje()); d.setDate(d.getDate()+CICLO[c.etapa]); c.proxRev=dstr(d);
+  return {txt:'em '+CICLO[c.etapa]+' dias'};
+}
+function fmtCardTxt(s){
+  let h=esc(s).replace(/\n/g,'<br>');
+  h=h.replace(/\[(CONFERIR|NORMA|DIDÁTICA|CONCURSO)\]/gi,m=>`<span style="background:rgba(255,255,255,.35);border-radius:5px;padding:0 5px;font-weight:800">${m}</span>`);
+  return h;
+}
+
+function renderCards(){
+  if(sessaoCards) return renderEstudarCards();
+  const deck=deckDe(cardsCfg.deckAtivo);
+  const tot=cardsDo(deck.id), venc=vencidosCards(deck.id), dom=tot.filter(c=>c.dominado);
+  const pct=tot.length? Math.round(dom.length/tot.length*100) : 0;
+  let lista=cardsDo(deck.id);
+  const b=cardsFiltro.busca.toLowerCase();
+  if(b) lista=lista.filter(c=>(c.f+' '+c.v).toLowerCase().includes(b));
+  if(cardsFiltro.status==='hoje') lista=lista.filter(c=>!c.dominado && c.proxRev<=dstr(hoje()));
+  if(cardsFiltro.status==='dominados') lista=lista.filter(c=>c.dominado);
+  return `<h1 class="sec">Flashcards IA — Revisão Espaçada</h1><p class="sub">Cole flashcards gerados pela IA (Prompt "Revisão e Flashcards") e estude com o mesmo ciclo D+1 → D+3 → D+7 → D+15 → D+30 do Caderno de Erros.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <select style="max-width:240px" onchange="cardsCfg.deckAtivo=this.value;store.set('cardsCfg',cardsCfg);render()">
+          ${cardsDecks.map(d=>`<option value="${d.id}" ${d.id===deck.id?'selected':''}>${esc(d.nome)}</option>`).join('')}
+        </select>
+        <div class="row">
+          ${tot.length? `<button class="btn btn-verm btn-sm" onclick="esvaziarBaralhoCards()">🗑 Esvaziar</button>` : ''}
+          <button class="btn btn-soft btn-sm" onclick="novoBaralhoAberto=!novoBaralhoAberto;render()">＋ Novo baralho</button>
+        </div>
+      </div>
+      ${novoBaralhoAberto? `<div class="row" style="margin-top:10px">
+          <input id="novoBaralhoNome" placeholder="Nome do baralho (ex.: Portaria 344)" style="flex:1" onkeydown="if(event.key==='Enter')criarBaralhoCards()">
+          <button class="btn btn-grad btn-sm" onclick="criarBaralhoCards()">Criar</button>
+          <button class="btn btn-soft btn-sm" onclick="novoBaralhoAberto=false;render()">Cancelar</button>
+        </div>` : ''}
+      <div class="stat-row" style="margin-top:14px">
+        <div class="stat"><b>${venc.length}</b><span>para hoje</span></div>
+        <div class="stat"><b>${tot.length-dom.length-venc.length<0?0:tot.length-dom.length}</b><span>ativos</span></div>
+        <div class="stat"><b>${dom.length}</b><span>dominados</span></div>
+        <div class="stat"><b>${tot.length}</b><span>no baralho</span></div>
+      </div>
+      <div class="progress" style="margin-top:12px"><div style="width:${pct}%"></div></div>
+      <p style="font-size:11px;margin-top:6px">${pct}% dominado</p>
+      <button class="btn btn-grad" style="width:100%;margin-top:12px" onclick="iniciarSessaoCards()" ${tot.length?'':'disabled'}>▶ Estudar agora</button>
+    </div>
+    <div class="card">
+      <h3>＋ Importar flashcards</h3>
+      <p style="margin-bottom:8px">Cole a saída da IA. Reconhece tabela, "P: ... \| R: ... \| T: tag", "Frente:/Verso:" ou pares de linha.</p>
+      <textarea id="cardsImportTxt" rows="6" placeholder="P: Qual a função da mitocôndria? | R: Produzir energia (ATP) na respiração celular. | T: Biologia"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-dark btn-sm" onclick="preVerImportCards()">Pré-visualizar</button>
+        <button class="btn btn-soft btn-sm" onclick="document.getElementById('cardsImportTxt').value='';prevCardsImport=null;render()">Limpar</button>
+      </div>
+      ${prevCardsImport ? (prevCardsImport.length? `
+        <div style="margin-top:10px;padding:10px;border-radius:10px;background:#E7F8F1;border:1px solid #BCE8D6;font-size:12px;color:#0B7A55">${prevCardsImport.length} cartão(ões) reconhecido(s).</div>
+        ${prevCardsImport.slice(0,4).map(p=>`<div class="prompt-item" style="margin-top:6px"><div class="txt"><b>${esc(p[0])}</b><br>${esc(p[1])}</div></div>`).join('')}
+        <button class="btn btn-verde btn-sm" style="margin-top:8px" onclick="salvarImportCards()">Adicionar ao baralho</button>`
+      : `<p style="margin-top:10px;color:var(--verm);font-size:12px">Não reconheci nenhum cartão nesse texto.</p>`) : ''}
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:10px">
+      <input style="max-width:260px" placeholder="Buscar…" value="${esc(cardsFiltro.busca)}" oninput="cardsFiltro.busca=this.value;render()">
+      <span class="pill ${cardsFiltro.status==='todos'?'on':''}" onclick="cardsFiltro.status='todos';render()">Todos</span>
+      <span class="pill ${cardsFiltro.status==='hoje'?'on':''}" onclick="cardsFiltro.status='hoje';render()">Para hoje</span>
+      <span class="pill ${cardsFiltro.status==='dominados'?'on':''}" onclick="cardsFiltro.status='dominados';render()">Dominados</span>
+    </div>
+    ${lista.length? lista.map(c=>`<div class="deckrow"><div style="flex:1;min-width:0">
+        <b style="font-size:12.5px">${fmtCardTxt(c.f)}</b>
+        <div class="meta">${fmtCardTxt(c.v)}</div></div>
+        <span class="tag ${c.dominado?'t-dom':c.proxRev<=dstr(hoje())?'t-hoje':'t-gray'}">${c.dominado?'dominado':c.proxRev<=dstr(hoje())?'hoje':'etapa '+c.etapa+'/5'}</span>
+        <button class="btn btn-verm btn-sm" onclick="excluirCard(${c.id})" title="Excluir este flashcard">✖ Excluir</button>
+      </div>`).join('') : '<p style="text-align:center;color:var(--muted);padding:20px 0;font-size:13px">Nenhum flashcard ainda. Importe acima.</p>'}
+  </div>`;
+}
+function preVerImportCards(){ prevCardsImport = parseCards(document.getElementById('cardsImportTxt').value); const t=document.getElementById('cardsImportTxt').value; render(); document.getElementById('cardsImportTxt').value=t; }
+function salvarImportCards(){
+  if(!prevCardsImport || !prevCardsImport.length) return;
+  const deck=cardsCfg.deckAtivo; const existentes=new Set(cardsDo(deck).map(c=>c.f.toLowerCase()));
+  let add=0;
+  prevCardsImport.forEach(([f,v])=>{ if(existentes.has(f.toLowerCase())) return; cardsData.push(novoCardObj(f,v,deck)); existentes.add(f.toLowerCase()); add++; });
+  store.set('cards',cardsData); prevCardsImport=null; toast('✅ '+add+' flashcard(s) adicionado(s)'); render();
+}
+function criarBaralhoCards(){
+  const el=document.getElementById('novoBaralhoNome'); const n=(el?el.value:'').trim();
+  if(!n){ toast('Digite um nome para o baralho'); return; }
+  const d={id:'d'+Date.now(), nome:n}; cardsDecks.push(d); store.set('decks',cardsDecks);
+  cardsCfg.deckAtivo=d.id; store.set('cardsCfg',cardsCfg); novoBaralhoAberto=false;
+  toast('✅ Baralho "'+n+'" criado'); render();
+}
+function esvaziarBaralhoCards(){
+  const deck=deckDe(cardsCfg.deckAtivo); const n=cardsDo(deck.id).length;
+  if(!n) return;
+  if(!confirm('Apagar os '+n+' flashcard(s) do baralho "'+deck.nome+'"? O baralho continua existindo.')) return;
+  cardsData=cardsData.filter(c=>c.deck!==deck.id); store.set('cards',cardsData); toast('🗑 Baralho esvaziado'); render();
+}
+function excluirCard(id){ if(confirm('Excluir este flashcard?')){ cardsData=cardsData.filter(c=>c.id!==id); store.set('cards',cardsData); toast('✖ Flashcard excluído'); render(); } }
+
+function iniciarSessaoCards(){
+  const deck=deckDe(cardsCfg.deckAtivo); let fila=vencidosCards(deck.id);
+  if(cardsCfg.embaralhar) fila=fila.map(c=>[Math.random(),c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  fila=fila.slice(0, cardsCfg.limite||30);
+  if(!fila.length){ toast('Nada para revisar agora'); return; }
+  sessaoCards={fila, idx:0, virada:false, total:fila.length, feitos:0, acertos:0}; render();
+}
+function renderEstudarCards(){
+  const s=sessaoCards; const c=s.fila[s.idx]; const pct=Math.round(s.feitos/s.total*100);
+  return `<h1 class="sec">Estudando — ${esc(deckDe(cardsCfg.deckAtivo).nome)}</h1>
+  <div class="row" style="margin-bottom:10px"><button class="btn btn-soft btn-sm" onclick="sessaoCards=null;render()">✖ Sair</button>
+    <div class="progress" style="flex:1"><div style="width:${pct}%"></div></div><span style="font-size:11.5px">${s.idx+1}/${s.total}</span></div>
+  <div class="flipscene"><div class="flip ${s.virada?'back':''}" onclick="virarCartao()">
+    <div class="cface cf-front"><span class="tag2">PERGUNTA</span><div class="txt">${fmtCardTxt(c.f)}</div><div class="hint">Toque para ver a resposta</div></div>
+    <div class="cface cback cf-back"><span class="tag2">RESPOSTA</span><div class="txt">${fmtCardTxt(c.v)}</div><div class="hint">Escolha a dificuldade abaixo</div></div>
+  </div></div>
+  ${s.virada? `<div class="gradebtns">
+      <button class="gnota1" onclick="responderCartao(1)">Errei<br><span style="font-weight:500">de novo hoje</span></button>
+      <button class="gnota2" onclick="responderCartao(2)">Difícil<br><span style="font-weight:500">repete a etapa</span></button>
+      <button class="gnota3" onclick="responderCartao(3)">Bom<br><span style="font-weight:500">próxima etapa</span></button>
+      <button class="gnota4" onclick="responderCartao(4)">Fácil<br><span style="font-weight:500">pula uma etapa</span></button>
+    </div><p style="font-size:11px;margin-top:8px">Etapa atual: ${c.etapa}/5 · ciclo de 1, 3, 7, 15 e 30 dias.</p>`
+  : `<button class="btn btn-dark" style="width:100%" onclick="virarCartao()">Mostrar resposta</button>
+     <p style="font-size:11px;margin-top:8px">Tente lembrar antes de virar — é o esforço de recuperação que fixa o conteúdo.</p>`}`;
+}
+function virarCartao(){ if(sessaoCards) sessaoCards.virada=!sessaoCards.virada; render(); }
+function responderCartao(nota){
+  const s=sessaoCards; if(!s || !s.virada) return;
+  const c=s.fila[s.idx]; const r=agendarCard(c,nota); store.set('cards',cardsData);
+  if(nota>=3) s.acertos++; s.feitos++;
+  if(nota===1){ s.fila.push(c); s.total++; }
+  s.idx++; s.virada=false;
+  if(s.idx>=s.fila.length){ const pct=s.feitos? Math.round(s.acertos/s.feitos*100):0; toast('🏁 Sessão concluída — '+pct+'% de acerto'); sessaoCards=null; render(); return; }
+  toast(nota===1?'Volta ainda nesta sessão':'Próxima revisão '+r.txt); render();
+}
+
+/* ================= SIMULADOS ================= */
+const SIMDISC = [['linguagens','Linguagens (+Espanhol)',45,1],['humanas','Ciências Humanas',45,1],['natureza','Ciências da Natureza',45,1],['matematica','Matemática',45,1]];
+const META_TRI = 750; // nota média estimada de corte para Medicina — ajuste conforme a meta real da instituição que você vai pleitear
+function simCalc(a){
+  const notas = SIMDISC.map(d=>({chave:d[0], nome:d[1], nota:Math.round(200+(a[d[0]]/d[2])*800)}));
+  notas.push({chave:'redacao', nome:'Redação', nota:a.redacao||0});
+  const media = Math.round(notas.reduce((s,n)=>s+n.nota,0)/notas.length);
+  const pior = notas.slice().sort((x,y)=>x.nota-y.nota)[0];
+  return {notas, media, ok:(media>=META_TRI), pior};
+}
+function renderSimulados(){
+  const lista = simulados.slice().reverse();
+  return `<h1 class="sec">Simulados</h1><p class="sub">Digite os acertos por área (de 45) e a nota de redação (0 a 1000). O app estima a nota de cada área numa escala de 200 a 1000 (aproximação simplificada da TRI, não o cálculo oficial) e compara a média com sua meta.</p>
+  <div class="grid g2">
+    <div class="card"><h3>＋ Registrar simulado</h3>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><label>Data</label><input type="date" id="sData" value="${dstr(hoje())}"></div><div><label>Nome</label><input id="sNome" placeholder="Ex.: Simulado 1"></div></div>
+      <div class="grid g3" style="margin-top:6px">${SIMDISC.map(d=>`<div><label>${d[1]} (de ${d[2]})</label><input type="number" min="0" max="${d[2]}" id="s_${d[0]}" placeholder="acertos"></div>`).join('')}
+      <div><label>Redação (0 a 1000)</label><input type="number" min="0" max="1000" id="s_redacao" placeholder="nota"></div></div>
+      <button class="btn btn-grad" style="margin-top:12px" onclick="addSim()">Calcular e salvar</button></div>
+    <div class="card"><h3>Último resultado</h3>${lista.length? simResumoHTML(lista[0]) : '<p style="padding:16px 0;color:var(--muted)">Nenhum simulado registrado ainda. Faça o diagnóstico do Mês 1 do plano.</p>'}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Histórico</h3>
+    ${lista.length? `<div class="scroll-list">${lista.map(sm=>{const c=simCalc(sm.a); return `
+      <div class="row" style="justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line)">
+        <span style="font-size:12.5px"><b>${esc(sm.nome)}</b> · ${sm.data.split('-').reverse().join('/')}</span>
+        <span style="font-size:12.5px">média <b>${c.media}</b> · <span style="color:${c.ok?'#0B7A55':'#BE123C'}">${c.ok?'na meta':'abaixo da meta'}</span></span>
+        <button class="btn btn-verm btn-sm" onclick="excluirSim(${sm.id})">✖</button>
+      </div>`;}).join('')}</div>` : '<p style="color:var(--muted);font-size:13px">Sem registros.</p>'}
+  </div>`;
+}
+function simResumoHTML(sm){
+  const c = simCalc(sm.a);
+  return `<div class="stat-row" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><b>${c.media}</b><span>nota média estimada</span></div>
+      <div class="stat"><b>${META_TRI}</b><span>meta de referência</span></div>
+      <div class="stat"><b>${c.pior.nome}</b><span>área mais fraca</span></div></div>
+    <p style="margin-top:10px;font-size:12.5px"><b style="color:${c.ok?'#0B7A55':'#BE123C'}">${c.ok? 'Média acima da meta de referência.' : 'Média abaixo da meta de referência.'}</b></p>
+    <p style="font-size:12.5px">Notas por área: ${c.notas.map(n=>n.nome+' '+n.nota).join(' · ')}</p>`;
+}
+function addSim(){
+  const a={};
+  for(const d of SIMDISC){
+    const raw=document.getElementById('s_'+d[0]).value.trim(); const v=parseInt(raw,10);
+    if(raw===''||isNaN(v)||v<0||v>d[2]){ toast('Confira: '+d[1]+' vai de 0 a '+d[2]); return; }
+    a[d[0]]=v;
+  }
+  const rawRed=document.getElementById('s_redacao').value.trim(); const vRed=parseInt(rawRed,10);
+  if(rawRed===''||isNaN(vRed)||vRed<0||vRed>1000){ toast('Confira: Redação vai de 0 a 1000'); return; }
+  a.redacao=vRed;
+  const data=document.getElementById('sData').value||dstr(hoje());
+  const nome=document.getElementById('sNome').value.trim()||('Simulado '+(simulados.length+1));
+  simulados.push({id:Date.now(), data, nome, a});
+  simulados.sort((x,y)=> x.data<y.data?-1 : x.data>y.data?1 : x.id-y.id);
+  store.set('simulados', simulados); toast('✅ Simulado salvo'); render();
+}
+function excluirSim(id){ if(confirm('Excluir este simulado?')){ simulados=simulados.filter(x=>x.id!==id); store.set('simulados',simulados); render(); } }
+
+function renderFontes(){
+  return `<h1 class="sec">Fontes · Estrutura NotebookLM</h1><p class="sub">A regra: fontes oficiais primeiro (definem o que é válido), didáticas depois (explicam). A matriz do ENEM é o filtro. Até 50 fontes por caderno.</p>
+  <div class="grid g2">
+    <div class="card"><span class="badge b-verde">FASE 1 — COLOCAR AGORA</span>
+      <div style="margin-top:10px;display:grid;gap:6px;font-size:12.5px">${[
+      "Matriz de referência do ENEM (INEP) — as 4 áreas + competências e habilidades",
+      "Provas do ENEM de anos anteriores (INEP, gabaritos oficiais) — pelo menos os últimos 5 anos",
+      "Redações nota 1000 do ENEM + critérios de correção (as 5 competências da redação)",
+      "Livro-base de Espanhol (nível básico-intermediário) + lista de falsos cognatos",
+      "Resumo de Biologia humana e saúde (relevante para quem mira Medicina)"].map(i=>`<div style="display:flex;gap:8px"><span style="color:var(--verde-600)">✔</span><span>${i}</span></div>`).join('')}
+      </div></div>
+    <div class="card"><span class="badge b-roxo">FASE 2 — SÓ DEPOIS (conforme os erros indicarem)</span>
+      <div style="margin-top:10px;display:grid;gap:6px;font-size:12.5px">${[
+      "Biologia: livro didático de referência do Ensino Médio + aprofundamento em genética/ecologia",
+      "Química: livro didático + exercícios de estequiometria e química orgânica",
+      "Física: livro didático + exercícios de mecânica e eletricidade",
+      "Matemática: livro de questões comentadas estilo ENEM",
+      "Humanas: Atlas de Geografia + linha do tempo de História geral e do Brasil",
+      "Espanhol: gramática básica + prática de leitura de notícias em espanhol"].map(i=>`<div style="display:flex;gap:8px"><span style="color:var(--roxo-600)">→</span><span>${i}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:10px;padding:10px;border-radius:10px;background:#FEF3DD;border:1px solid #F6DEAE;font-size:11.5px;color:#B45309"><b>Atenção:</b> confira sempre a nota de corte e os pesos por área da(s) instituição(ões) de Medicina que você vai pleitear — eles mudam a prioridade de estudo entre as áreas.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Cadernos sugeridos (padrão PREFIXO — NOME — ANO)</h3>
+    <div class="grid g3" style="margin-top:8px">${[
+      ["00","Matriz & Provas Anteriores"],["01","Linguagens & Espanhol"],["02","Ciências Humanas"],["03","Ciências da Natureza"],["04","Matemática"],["05","Redação"],["06","Simulados & Erros"]].map(c=>`<div style="padding:10px;border-radius:11px;background:#FAF9FE;border:1px solid var(--line);font-size:12px"><b style="color:var(--roxo-700)">${c[0]}</b> — ${c[1]}</div>`).join('')}
+    </div></div>`;
+}
+
+function renderConfig(){
+  return `<h1 class="sec">Configurações & Backup</h1><p class="sub">Todos os dados ficam salvos no navegador (localStorage) — funcionam offline, sem servidor.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Backup</h3><p style="margin-bottom:10px">Exporte tudo (erros, matriz, workflow) em um único arquivo JSON. Importe para restaurar ou migrar de dispositivo.</p>
+      <div class="row"><button class="btn btn-grad" onclick="exportAll()">⬇ Exportar backup</button>
+      <button class="btn btn-soft" onclick="document.getElementById('impFile').click()">⬆ Importar backup</button>
+      <input type="file" id="impFile" accept=".json" class="hidden" onchange="importAll(event)"></div></div>
+    <div class="card"><h3>Dados</h3>
+      <div class="row"><button class="btn btn-verde btn-sm" onclick="window.print()">🖨 Imprimir caderno de erros</button>
+      <button class="btn btn-verm" onclick="wipeAll()">🗑 Apagar todos os dados</button></div>
+      <p style="margin-top:10px">Apagar afeta: caderno de erros, matriz de controle, workflow, simulados e flashcards. Faça backup antes.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Língua estrangeira</h3><p>Escolha a língua que você vai fazer no ENEM. Todo o conteúdo do app se adapta.</p>${seletorLingua()}</div>
+  <div class="card" style="margin-top:14px" id="cartaoConta"><h3>Sua conta</h3>${window.ACESSO ? ACESSO.contaHTML() : ''}</div>
+  <div class="card" style="margin-top:14px"><h3>Sobre o MEDAURA</h3>
+  <p>Aplicativo de preparação para o ENEM 2027, com foco em aprovação em Medicina. Provas previstas para novembro de 2027 (datas oficiais a confirmar pelo INEP). Cobre as 4 áreas do ENEM (Linguagens + Espanhol, Ciências Humanas, Ciências da Natureza, Matemática) e a Redação. Desenvolvido para estudo pessoal — não substitui o edital oficial do INEP quando publicado.</p></div>`;
+}
+function exportAll(){
+  const data={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('ma_')) data[k]=JSON.parse(localStorage.getItem(k)); }
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='medaura-backup.json'; a.click(); toast('⬇ Backup exportado');
+}
+function importAll(ev){
+  const f=ev.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result);
+    if(confirm('Importar backup? Isso substitui os dados atuais.')){ Object.keys(d).forEach(k=>localStorage.setItem(k,JSON.stringify(d[k]))); location.reload(); } }catch(e){ toast('Arquivo inválido'); } };
+  r.readAsText(f); ev.target.value='';
+}
+function wipeAll(){ if(confirm('Apagar TODOS os dados do MedAura?')){ Object.keys(localStorage).filter(k=>k.startsWith('ma_')).forEach(k=>localStorage.removeItem(k)); location.reload(); } }
+
+/* ============================================================
+   ACESSO — vitrine livre (Início, Raio-X, Pilares, Método);
+   o resto exige login por e-mail + teste de 3 dias ou Pix (acesso.js)
+   ============================================================ */
+const LIVRES = ['inicio','raiox','pilares','metodo'];
+function liberado(){ return window.ACESSO ? ACESSO.liberado() : false; }
+/* ============================================================
+   INSTALAR COMO APP (PWA)
+   ============================================================ */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  atualizarBotaoInstalar();
+});
+function jaInstalado(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function atualizarBotaoInstalar(){
+  const mostrar = !jaInstalado() && (deferredInstallPrompt || /iphone|ipad|ipod/i.test(navigator.userAgent));
+  document.querySelectorAll('.install-btn').forEach(b=> b.classList.toggle('show', !!mostrar));
+}
+function instalarApp(){
+  if (deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.finally(()=>{ deferredInstallPrompt=null; atualizarBotaoInstalar(); });
+  } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    alert('No iPhone/iPad: toque no ícone de compartilhar (□↑) na barra do Safari e depois em "Adicionar à Tela de Início".');
+  } else {
+    toast('Use o menu do navegador (⋮) e depois "Instalar aplicativo"');
+  }
+}
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+render(); atualizarBotaoInstalar();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "MedAura · ENEM rumo à Medicina",
+  "short_name": "MedAura",
+  "description": "Estudo com IA para o ENEM 2027 com foco em aprovação em Medicina. Mindspyre.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F5FB",
+  "theme_color": "#0E9F6E",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
