@@ -12,9 +12,9 @@
 </defs>
 <rect width="1600" height="1600" rx="300" fill="url(#bg)"/>
 <circle cx="800" cy="760" r="650.0" fill="url(#halo)"/>
-<path d="M952.0 262.7 A520 520 0 1 1 648.0 262.7" fill="none" stroke="#2BF0D2" stroke-width="60" stroke-linecap="round" opacity=".55" filter="url(#glow)"/>
-<path d="M952.0 262.7 A520 520 0 1 1 648.0 262.7" fill="none" stroke="url(#tubo)" stroke-width="34" stroke-linecap="round"/>
-<rect x="862.0" y="214.7" width="112" height="68" rx="34" fill="#E9FFFA" transform="rotate(-14 918.0 248.7)"/><rect x="626.0" y="214.7" width="112" height="68" rx="34" fill="#E9FFFA" transform="rotate(14 682.0 248.7)"/>
+<path d="M899.2 249.6 A520 520 0 1 1 700.8 249.6" fill="none" stroke="#2BF0D2" stroke-width="60" stroke-linecap="round" opacity=".55" filter="url(#glow)"/>
+<path d="M899.2 249.6 A520 520 0 1 1 700.8 249.6" fill="none" stroke="url(#tubo)" stroke-width="34" stroke-linecap="round"/>
+<rect x="843.2" y="209.6" width="104" height="72" rx="30" fill="#2BF0D2" opacity=".55" filter="url(#glow)"/><path d="M921.2 233.6 L871.2 225.6 L871.2 265.6 L921.2 259.6Z" fill="#E9FFFA" stroke="#E9FFFA" stroke-width="38" stroke-linejoin="round" transform="rotate(-4 895.2 245.6)"/><rect x="652.8" y="209.6" width="104" height="72" rx="30" fill="#2BF0D2" opacity=".55" filter="url(#glow)"/><path d="M678.8 233.6 L728.8 225.6 L728.8 265.6 L678.8 259.6Z" fill="#E9FFFA" stroke="#E9FFFA" stroke-width="38" stroke-linejoin="round" transform="rotate(4 704.8 245.6)"/>
 <g filter="url(#sombra)"><g transform="translate(800,750) scale(1.2000)">
   <path fill="#fff" d="M-250 -165 L-250 150 Q-125 120 -12 168 L-12 -150 Q-125 -195 -250 -165Z"/>
   <path fill="#fff" d="M250 -165 L250 150 Q125 120 12 168 L12 -150 Q125 -195 250 -165Z"/>
