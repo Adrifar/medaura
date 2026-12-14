@@ -1,4 +1,4 @@
-// MedAura — acesso: vitrine livre, login por código no e-mail, teste de 3 dias e Pix de R$ 39,90 (vitalício)
+// MedAura — acesso: vitrine livre, login por código no e-mail, teste de 3 dias e Pix de R$ 39,90 (acesso por 1 ano, renovável)
 (function () {
   'use strict';
   var API = 'https://opus.mindspyre.com/api';
@@ -16,9 +16,11 @@
   var pendente = null;          // seção que a pessoa tentou abrir antes de liberar
   var testeDisp = false;
 
-  // estado guardado no aparelho: { vitalicio: bool, ate: ms do fim do teste }
-  function estado() { return ls.get('medaura_acesso') || {}; }
-  function liberado() { var e = estado(); return !!e.vitalicio || (e.ate && Date.now() < e.ate); }
+  // estado guardado no aparelho: { pago: bool, ate: ms do fim do acesso (do ano pago ou do teste; sem ate = sem prazo), expirado: bool }
+  function estado() { var e = ls.get('medaura_acesso') || {}; if (e.vitalicio) { e.pago = true; } return e; }
+  function liberado() { var e = estado(); return e.pago ? (!e.ate || Date.now() < e.ate) : !!(e.ate && Date.now() < e.ate); }
+  var data = function (ms) { return new Date(ms).toLocaleDateString('pt-BR'); };
+  function textoAno(ate) { return ate ? 'Seu acesso está ativo até ' + data(ate) + '.' : 'Seu acesso está ativo.'; }
   function diasRestantes() { var e = estado(); return e.ate ? Math.max(0, Math.ceil((e.ate - Date.now()) / 864e5)) : 0; }
   function redesenhar() { if (typeof window.render === 'function') window.render(); }
 
@@ -47,8 +49,9 @@
     var corpo = { app: APP, instalado: instalado() }; if (extra) Object.keys(extra).forEach(function (k) { corpo[k] = extra[k]; });
     return api('app-entrar', corpo).then(function (j) {
       testeDisp = !!j.teste_disponivel; $('acTesteBox').hidden = !testeDisp;
-      if (j.vitalicio) ls.set('medaura_acesso', { vitalicio: true });
+      if (j.apoiador) ls.set('medaura_acesso', { pago: true, ate: j.valido_ate || null });
       else if (j.teste_ate) ls.set('medaura_acesso', { ate: j.teste_ate });
+      else if (j.expirado) ls.set('medaura_acesso', { expirado: true });
       else ls.del('medaura_acesso');
       redesenhar();
       return j;
@@ -83,7 +86,7 @@
       .then(function (j) {
         ls.set('medaura_conta', { email: j.email, token: j.token }); mostrarConta();
         return conferir().then(function (r) {
-          if (r.vitalicio) liberou('Bem-vindo de volta!', 'Seu acesso vitalício está ativo neste aparelho.', '✓ ACESSO LIBERADO');
+          if (r.apoiador) liberou('Bem-vindo de volta!', textoAno(r.valido_ate), '✓ ACESSO LIBERADO');
           else if (r.teste_ate) liberou('Seu teste continua', 'Faltam ' + diasRestantes() + ' dia(s) do seu teste grátis.', '🎁 TESTE GRÁTIS');
           else passo('comprar');
         });
@@ -108,7 +111,7 @@
   $('acTeste').addEventListener('click', function () {
     var b = this; b.disabled = true; $('acMsgCompra').textContent = '';
     conferir({ usar_teste: true }).then(function (r) {
-      if (r.vitalicio) liberou('Bem-vindo de volta!', 'Seu acesso vitalício está ativo.', '✓ ACESSO LIBERADO');
+      if (r.apoiador) liberou('Bem-vindo de volta!', textoAno(r.valido_ate), '✓ ACESSO LIBERADO');
       else if (r.teste_ate) liberou('Teste de 3 dias liberado!', 'Use o MedAura completo até ' + new Date(r.teste_ate).toLocaleDateString('pt-BR') + '. Seus estudos ficam salvos neste aparelho.', '🎁 TESTE GRÁTIS');
       else $('acMsgCompra').textContent = 'Seu teste grátis já foi usado neste e-mail.';
     }).catch(function (er) { if (er === 'sem sessão') passo('email'); else $('acMsgCompra').textContent = 'Sem conexão para começar o teste agora.'; })
@@ -123,7 +126,7 @@
     if (!navigator.onLine) { $('acErroCompra').textContent = 'Conecte-se à internet para gerar o Pix.'; return; }
     b.disabled = true;
     api('colaborar', { app: APP, valor: PRECO }).then(function (j) {
-      if (j.ja_liberado) { ls.set('medaura_acesso', { vitalicio: true }); redesenhar(); liberou('Acesso já liberado', 'Este e-mail já tem o acesso vitalício.', '✓ ACESSO LIBERADO'); return; }
+      if (j.ja_liberado) { ls.set('medaura_acesso', { pago: true, ate: j.valido_ate || null }); redesenhar(); liberou('Acesso já liberado', j.valido_ate ? 'Este e-mail já tem acesso até ' + data(j.valido_ate) + '. A renovação abre 30 dias antes do vencimento.' : 'Este e-mail já tem acesso liberado.', '✓ ACESSO LIBERADO'); return; }
       $('acValorPix').textContent = reais(j.valor);
       $('acQr').src = 'data:image/png;base64,' + j.qr_base64; $('acCopia').value = j.pix_copia_cola || '';
       passo('pix'); pararEspera(); var t0 = Date.now();
@@ -132,8 +135,9 @@
         fetch(API + '/status-colaboracao?ref=' + encodeURIComponent(j.referencia)).then(function (r) { return r.json(); })
           .then(function (s) {
             if (s.status === 'approved') {
-              pararEspera(); ls.set('medaura_acesso', { vitalicio: true }); redesenhar();
-              liberou('Pagamento confirmado!', 'O MedAura é seu para sempre, neste e em outros aparelhos com o mesmo e-mail.', '✓ ACESSO VITALÍCIO');
+              pararEspera(); redesenhar();
+              liberou('Pagamento confirmado!', 'O MedAura está liberado por 1 ano, neste e em outros aparelhos com o mesmo e-mail.', '✓ ACESSO POR 1 ANO');
+              conferir().catch(function () {});
             }
           }).catch(function () {});
       }, 4000);
@@ -145,7 +149,7 @@
   $('acJaPaguei').addEventListener('click', function () {
     var b = this; b.disabled = true; $('acErroCompra').textContent = '';
     conferir().then(function (r) {
-      if (r.vitalicio) liberou('Pagamento confirmado!', 'Seu acesso vitalício está ativo.', '✓ ACESSO VITALÍCIO');
+      if (r.apoiador) liberou('Pagamento confirmado!', textoAno(r.valido_ate), '✓ ACESSO POR 1 ANO');
       else $('acErroCompra').textContent = 'Ainda não encontramos pagamento para ' + ((ls.get('medaura_conta') || {}).email || 'este e-mail') + '.';
     }).catch(function () { $('acErroCompra').textContent = 'Sem conexão para conferir agora.'; })
       .finally(function () { b.disabled = false; });
@@ -170,16 +174,17 @@
     faixa: function () {},
     faixaHTML: function () {
       var e = estado();
-      if (e.vitalicio) return '';
-      if (liberado()) { var d = diasRestantes(); return '<div class="faixa-teste"><span>🎁 Teste grátis: <b>falta' + (d === 1 ? '' : 'm') + ' ' + d + ' dia' + (d === 1 ? '' : 's') + '</b>. Gostou? Libere para sempre.</span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Liberar por R$ 39,90</button></div>'; }
-      if (ls.get('medaura_conta')) return '<div class="faixa-teste"><span>🔒 Seu acesso ao app completo terminou. <b>Libere para sempre</b> com o Pix.</span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Liberar por R$ 39,90</button></div>';
+      if (e.pago && liberado()) { if (!e.ate) return ''; var dr = Math.ceil((e.ate - Date.now()) / 864e5); if (dr > 30) return ''; return '<div class="faixa-teste"><span>⏳ Seu acesso vence em <b>' + data(e.ate) + '</b>. Renove para continuar estudando.</span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Renovar por R$ 39,90</button></div>'; }
+      if (e.expirado || (e.pago && !liberado())) return '<div class="faixa-teste"><span>🔒 Seu ano de acesso terminou. <b>Renove</b> com o Pix e continue de onde parou.</span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Renovar por R$ 39,90</button></div>';
+      if (liberado()) { var d = diasRestantes(); return '<div class="faixa-teste"><span>🎁 Teste grátis: <b>falta' + (d === 1 ? '' : 'm') + ' ' + d + ' dia' + (d === 1 ? '' : 's') + '</b>. Gostou? Libere por 1 ano.</span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Liberar por R$ 39,90</button></div>'; }
+      if (ls.get('medaura_conta')) return '<div class="faixa-teste"><span>🔒 Seu acesso ao app completo terminou. <b>Libere por 1 ano</b> com o Pix.</span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Liberar por R$ 39,90</button></div>';
       return '<div class="faixa-teste"><span>Você está na vitrine do MedAura. <b>Teste o app completo por 3 dias grátis.</b></span><button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Começar teste grátis</button></div>';
     },
     contaHTML: function () {
       var s = ls.get('medaura_conta'), e = estado();
       if (!s) return '<p>Você ainda não entrou. <button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Entrar e testar 3 dias grátis</button></p>';
-      var st = e.vitalicio ? '✓ Acesso vitalício' : liberado() ? '🎁 Teste grátis até ' + new Date(e.ate).toLocaleDateString('pt-BR') : '🔒 Sem acesso ativo';
-      return '<p><b>' + s.email.replace(/[<>&]/g, '') + '</b><br>' + st + '</p><div class="row" style="margin-top:10px">' + (e.vitalicio ? '' : '<button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">Liberar por R$ 39,90</button>') + '<button class="btn btn-soft btn-sm" onclick="ACESSO.sair()">Sair desta conta</button></div>';
+      var st = e.pago && liberado() ? (e.ate ? '✓ Acesso até ' + data(e.ate) : '✓ Acesso liberado') : e.expirado || e.pago ? '🔒 Acesso vencido' : liberado() ? '🎁 Teste grátis até ' + new Date(e.ate).toLocaleDateString('pt-BR') : '🔒 Sem acesso ativo';
+      return '<p><b>' + s.email.replace(/[<>&]/g, '') + '</b><br>' + st + '</p><div class="row" style="margin-top:10px">' + (e.pago && liberado() && (!e.ate || e.ate - Date.now() > 30 * 864e5) ? '' : '<button class="btn btn-grad btn-sm" onclick="ACESSO.abrir()">' + (e.pago || e.expirado ? 'Renovar' : 'Liberar') + ' por R$ 39,90</button>') + '<button class="btn btn-soft btn-sm" onclick="ACESSO.sair()">Sair desta conta</button></div>';
     },
     sair: function () { if (confirm('Sair desta conta neste aparelho? Seus estudos continuam salvos aqui.')) { sair(); if (typeof window.go === 'function') window.go('inicio'); } },
   };
