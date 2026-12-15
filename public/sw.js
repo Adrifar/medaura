@@ -1,4 +1,4 @@
-const CACHE = 'medaura-v6';
+const CACHE = 'medaura-v7';
 const ARQUIVOS = ['./', './index.html', './acesso.js', './logo-medaura.png', './icon-192.png', './icon-512.png', './favicon-64.png', './fundo-cartao-1.jpg', './fundo-cartao-2.jpg', './manifest.json'];
 
 self.addEventListener('install', (e) => {

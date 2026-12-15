@@ -59,6 +59,7 @@
   }
   function mostrarConta() { var s = ls.get('medaura_conta'); $('acContaEmail').textContent = s ? s.email : ''; }
   function liberou(titulo, texto, selo) {
+    if (window.MSVisita) MSVisita.uso();
     $('acObrigadoTit').textContent = titulo; $('acObrigadoTxt').textContent = texto; $('acSelo').textContent = selo;
     passo('obrigado');
   }
